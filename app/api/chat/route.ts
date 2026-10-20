@@ -21,6 +21,7 @@ export async function POST(req: NextRequest) {
     } catch {
         return new Response("Invalid request.", { status: 400, headers: TEXT })
     }
+    question = question.slice(0, 500)
 
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'anonymous'
 
@@ -55,6 +56,7 @@ export async function POST(req: NextRequest) {
             match_threshold: 0.2,
             match_count: 5,
         })
+        if (rpc.error) throw rpc.error
         chunks = rpc.data
     } catch (err) {
         console.error('Chat error (retrieval):', err)

@@ -6,13 +6,14 @@ import { Redis } from "@upstash/redis"
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! })
 const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(10, "60 s"),
+  limiter: Ratelimit.slidingWindow(30, "60 s"),
+  prefix: "ratelimit:tts",
 })
 
 const VOICE = "onyx" // alloy | echo | fable | onyx | nova | shimmer
 
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get("x-forwarded-for") ?? "anonymous"
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "anonymous"
   const { success } = await ratelimit.limit(ip)
 
   if (!success) {
@@ -28,8 +29,8 @@ export async function POST(req: NextRequest) {
     return new Response("Missing text", { status: 400 })
   }
 
-  // Truncate to 4096 chars (OpenAI TTS limit)
-  const input = text.slice(0, 4096)
+  // Client sends one sentence at a time; cap bounds cost
+  const input = text.slice(0, 300)
 
   const ttsResponse = await openai.audio.speech.create({
     model: "tts-1",
