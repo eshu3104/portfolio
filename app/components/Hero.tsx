@@ -108,6 +108,10 @@ export default function Hero() {
     const fetchQueueRef  = useRef<string[]>([])
     const isFetchingRef  = useRef(false)
 
+    // Current source + generation counter so stopAudio can cancel in-flight work
+    const sourceRef = useRef<AudioBufferSourceNode | null>(null)
+    const genRef    = useRef(0)
+
     // Chat scroll container
     const chatRef = useRef<HTMLDivElement | null>(null)
 
@@ -125,6 +129,7 @@ export default function Hero() {
 
     // ── Read amplitude every animation frame while audio is playing ───────
     const startAmplitudeLoop = useCallback(() => {
+        if (rafRef.current !== null) return
         const loop = () => {
             const analyser = analyserRef.current
             const data = dataArrayRef.current
@@ -160,6 +165,7 @@ export default function Hero() {
         const source = ctx.createBufferSource()
         source.buffer = audioBuffer
         source.connect(analyser)
+        sourceRef.current = source
         startAmplitudeLoop()
         source.onended = () => playNextInQueue()
         source.start()
@@ -171,21 +177,26 @@ export default function Hero() {
         const ctx = audioCtxRef.current
         const analyser = analyserRef.current
         if (!ctx || !analyser) return
+        const gen = genRef.current
 
-        while (fetchQueueRef.current.length > 0) {
+        // A stale loop (gen changed by stopAudio) exits without touching isFetchingRef — the newer loop owns it
+        while (gen === genRef.current && fetchQueueRef.current.length > 0) {
             isFetchingRef.current = true
             const text = fetchQueueRef.current.shift()!
 
             try {
                 await ctx.resume()
+                if (gen !== genRef.current) return
                 const res = await fetch("/api/tts", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ text }),
                 })
+                if (gen !== genRef.current) return
 
                 if (res.ok) {
                     const arrayBuffer = await res.arrayBuffer()
+                    if (gen !== genRef.current) return
                     const audioBuffer = decodePCM(ctx, arrayBuffer)
                     audioQueueRef.current.push(audioBuffer)
                     if (!isPlayingRef.current) playNextInQueue()
@@ -194,6 +205,7 @@ export default function Hero() {
                 console.error("TTS error:", err)
             }
 
+            if (gen !== genRef.current) return
             isFetchingRef.current = false
         }
     }, [playNextInQueue])
@@ -206,6 +218,12 @@ export default function Hero() {
 
     // ── Stop all audio immediately and flush queues ───────────────────────────
     const stopAudio = useCallback(() => {
+        genRef.current++
+        if (sourceRef.current) {
+            sourceRef.current.onended = null
+            sourceRef.current.stop()
+            sourceRef.current = null
+        }
         fetchQueueRef.current = []
         audioQueueRef.current = []
         isFetchingRef.current = false
@@ -229,61 +247,69 @@ export default function Hero() {
         setLoading(true)
         setInput("")
 
-        const res = await fetch("/api/chat", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ question }),
-        })
-
-        if (!res.ok) {
-            const errorText = await res.text()
-            setMessages(prev => {
-                const updated = [...prev]
-                updated[updated.length - 1] = { role: "assistant", content: errorText }
-                return updated
+        try {
+            const res = await fetch("/api/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question }),
             })
-            setLoading(false)
-            return
-        }
 
-        // Stream chat response — fire TTS per sentence or every ~10 words
-        const reader = res.body!.getReader()
-        const decoder = new TextDecoder()
-        let ttsBuffer = ""
-
-        while (true) {
-            const { done, value } = await reader.read()
-            if (done) {
-                if (ttsBuffer.trim()) playTTS(ttsBuffer.trim())
-                break
+            if (!res.ok) {
+                const errorText = await res.text()
+                setMessages(prev => {
+                    const updated = [...prev]
+                    updated[updated.length - 1] = { role: "assistant", content: errorText }
+                    return updated
+                })
+                return
             }
 
-            const text = decoder.decode(value, { stream: true })
-            ttsBuffer += text
+            // Stream chat response — fire TTS per sentence or every ~10 words
+            const reader = res.body!.getReader()
+            const decoder = new TextDecoder()
+            let ttsBuffer = ""
 
-            const sentenceEnd = ttsBuffer.search(/[.!?]\s/)
-            const wordCount = ttsBuffer.trim().split(/\s+/).length
-
-            if (sentenceEnd !== -1 || wordCount >= 10) {
-                const cutAt = sentenceEnd !== -1
-                    ? sentenceEnd + 1
-                    : ttsBuffer.lastIndexOf(" ")
-                const chunk = ttsBuffer.slice(0, cutAt).trim()
-                ttsBuffer = ttsBuffer.slice(cutAt).trimStart()
-                if (chunk) playTTS(chunk)
-            }
-
-            setMessages(prev => {
-                const updated = [...prev]
-                updated[updated.length - 1] = {
-                    ...updated[updated.length - 1],
-                    content: updated[updated.length - 1].content + text,
+            while (true) {
+                const { done, value } = await reader.read()
+                if (done) {
+                    if (ttsBuffer.trim()) playTTS(ttsBuffer.trim())
+                    break
                 }
+
+                const text = decoder.decode(value, { stream: true })
+                ttsBuffer += text
+
+                const sentenceEnd = ttsBuffer.search(/[.!?]\s/)
+                const wordCount = ttsBuffer.trim().split(/\s+/).length
+
+                if (sentenceEnd !== -1 || wordCount >= 10) {
+                    const cutAt = sentenceEnd !== -1
+                        ? sentenceEnd + 1
+                        : ttsBuffer.lastIndexOf(" ")
+                    const chunk = ttsBuffer.slice(0, cutAt).trim()
+                    ttsBuffer = ttsBuffer.slice(cutAt).trimStart()
+                    if (chunk) playTTS(chunk)
+                }
+
+                setMessages(prev => {
+                    const updated = [...prev]
+                    updated[updated.length - 1] = {
+                        ...updated[updated.length - 1],
+                        content: updated[updated.length - 1].content + text,
+                    }
+                    return updated
+                })
+            }
+        } catch (err) {
+            console.error("Chat error:", err)
+            setMessages(prev => {
+                const updated = [...prev]
+                updated[updated.length - 1] = { role: "assistant", content: "Something went wrong. Please try again." }
                 return updated
             })
+        } finally {
+            setLoading(false)
         }
-
-        setLoading(false)
     }
 
     // ── Keep chat scrolled to the latest message ──────────────────────────
@@ -462,6 +488,7 @@ export default function Hero() {
                             <input
                                 type="text"
                                 placeholder="Ask me anything..."
+                                maxLength={500}
                                 value={input}
                                 onChange={e => setInput(e.target.value)}
                                 onKeyDown={e => e.key === "Enter" && handleSend()}
