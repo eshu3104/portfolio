@@ -12,6 +12,7 @@
 import fs from "fs";
 import path from "path";
 import Anthropic from "@anthropic-ai/sdk";
+import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
 
@@ -48,62 +49,97 @@ function readLatex(texPath: string): string {
 
 // ── step 2: ask claude to parse it into your existing json shape ──────────────
 
+// Structured-output schema. Every key is required (absent → null) and objects
+// set additionalProperties: false — optional keys blow up the compiled grammar.
+const str      = { type: "string" } as const;
+const strs     = { type: "array", items: str } as const;
+const nullable = { type: ["string", "null"] } as const;
+const nullStrs = { type: ["array", "null"], items: str } as const;
+
+const obj = <P extends Record<string, object>>(properties: P) => ({
+  type: "object",
+  properties,
+  required: Object.keys(properties),
+  additionalProperties: false,
+} as const);
+
+const list = <T extends object>(items: T) => ({ type: "array", items } as const);
+
+const sections = {
+  name: str,
+  contact: obj({ email: str, phone: nullable, location: str, linkedin: str, github: str, website: nullable }),
+  education: list(obj({
+    id: str, school: str, degree: str, date: str, location: str,
+    gpa: nullable, notes: nullable, coursework: nullStrs, highlights: nullStrs,
+  })),
+  experience: list(obj({
+    id: str, technical: { type: "boolean" } as const, title: str, subtitle: str, date: str,
+    location: str, type: str, tags: strs, highlights: strs,
+  })),
+  research: list(obj({ id: str, title: str, subtitle: str, date: str, location: str, supervisor: nullable, description: str })),
+  projects: list(obj({
+    id: str, title: str, event: nullable, award: nullable, date: str, url: nullable, type: str,
+    tags: strs, team: nullStrs, description: str, highlights: nullStrs,
+  })),
+  skills: obj({ languages: strs, webAndFrameworks: strs, aiml: strs, databases: strs, tools: strs }),
+  volunteering: list(obj({ id: str, role: str, organization: str, date: str, location: nullable, highlights: strs })),
+  awards: list(obj({ id: str, name: str, issuer: str, date: str })),
+  certifications: list(obj({ name: str, issuer: str, issued: str, expires: nullable })),
+  languages: list(obj({ language: str, proficiency: str })),
+};
+
+// The whole schema is too large for the API to compile in one request
+// ("compiled grammar is too large"), so parse in groups that each compile.
+const GROUPS: (keyof typeof sections)[][] = [
+  ["name", "contact", "education", "research"],
+  ["experience"],
+  ["projects"],
+  ["skills", "volunteering", "awards", "certifications", "languages"],
+];
+
 async function parseWithClaude(latexSource: string): Promise<object> {
-  console.log("   Sending to Claude...");
+  console.log(`   Sending to Claude in ${GROUPS.length} parts...`);
 
-  // The résumé JSON can exceed 8K output tokens, so give plenty of headroom
-  // and stream — large max_tokens on a non-streaming request risks an HTTP
-  // timeout (the SDK guards against this).
-  const stream = anthropic.messages.stream({
-    model: "claude-sonnet-4-6",
-    max_tokens: 32000,
-    messages: [{
-      role: "user",
-      content: `
+  const parts = await Promise.all(GROUPS.map(async (keys) => {
+    const schema = obj(Object.fromEntries(keys.map((k) => [k, sections[k]])) as Record<string, object>);
+
+    // The résumé JSON can exceed 8K output tokens, so give plenty of headroom
+    // and stream — large max_tokens on a non-streaming request risks an HTTP
+    // timeout (the SDK guards against this).
+    const message = await anthropic.messages.stream({
+      model: "claude-sonnet-4-6",
+      max_tokens: 32000,
+      output_config: { format: jsonSchemaOutputFormat(schema) },
+      messages: [{
+        role: "user",
+        content: `
 You are parsing a LaTeX resume into structured JSON.
-
-Return a single JSON object with these top-level keys:
-  name, contact, education, experience, research, projects, skills,
-  volunteering, awards, certifications, languages
-
-Each key should match this schema exactly:
-
-contact:        { email, phone, location, linkedin, github, website }
-education[]:    { id, school, degree, date, location, gpa?, notes?, coursework?, highlights? }
-experience[]:   { id, technical, title, subtitle, date, location, type, tags[], highlights[] }
-research[]:     { id, title, subtitle, date, location, supervisor?, description }
-projects[]:     { id, title, event?, award?, date, url?, type, tags[], team[]?, description, highlights[]? }
-skills:         { languages[], webAndFrameworks[], aiml[], databases[], tools[] }
-volunteering[]: { id, role, organization, date, location?, highlights[] }
-awards[]:       { id, name, issuer, date }
-certifications[]: { name, issuer, issued, expires? }
-languages[]:    { language, proficiency }
+Extract only these sections: ${keys.join(", ")}.
 
 Rules:
 - id fields: kebab-case slugs, e.g. "exp-rbc", "proj-foodbridge"
 - technical field on experience: true if the role is technical, false otherwise
-- Return ONLY valid JSON. No markdown fences, no explanation, no extra text.
+- Use null for any field the resume doesn't mention.
 
 LATEX SOURCE:
 ${latexSource}
-      `.trim()
-    }]
-  });
+        `.trim()
+      }]
+    }).finalMessage();
 
-  const message = await stream.finalMessage();
+    if (message.stop_reason === "max_tokens") {
+      throw new Error(
+        `Claude's response for ${keys.join(", ")} was truncated at max_tokens — increase max_tokens in parseWithClaude.`
+      );
+    }
+    // null when the model refused, so the output may not match the schema
+    if (!message.parsed_output) {
+      throw new Error(`Claude returned no structured output for ${keys.join(", ")} (stop_reason: ${message.stop_reason}).`);
+    }
+    return message.parsed_output;
+  }));
 
-  if (message.stop_reason === "max_tokens") {
-    throw new Error(
-      "Claude's response was truncated at max_tokens — increase max_tokens in parseWithClaude."
-    );
-  }
-
-  const raw = message.content
-    .filter((b) => b.type === "text")
-    .map((b) => (b as { text: string }).text)
-    .join("");
-  const clean = raw.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
-  return JSON.parse(clean);
+  return Object.assign({}, ...parts);
 }
 
 // ── step 3: build embeddable chunks ───────────────────────────────────────────
@@ -249,26 +285,6 @@ async function replaceAllRows(rows: Row[]) {
   if (deleteError) throw new Error(`Delete failed: ${deleteError.message}`);
 }
 
-// ── shape check: the site's components map over these fields ──────────────────
-
-function assertShape(data: any) {
-  for (const key of ["projects", "experience"]) {
-    if (!Array.isArray(data[key])) throw new Error(`Bad parse: ${key} is not an array`);
-    for (const x of data[key]) {
-      if (!Array.isArray(x.tags) || typeof x.type !== "string") {
-        throw new Error(`Bad parse: ${key} item ${x.id ?? "?"} needs tags[] and type`);
-      }
-    }
-  }
-  for (const key of ["languages", "webAndFrameworks", "aiml", "databases", "tools"]) {
-    if (!Array.isArray(data.skills?.[key])) throw new Error(`Bad parse: skills.${key} is not an array`);
-  }
-  if (!Array.isArray(data.volunteering)) throw new Error("Bad parse: volunteering is not an array");
-  for (const v of data.volunteering) {
-    if (!Array.isArray(v.highlights)) throw new Error(`Bad parse: volunteering item ${v.id ?? "?"} needs highlights[]`);
-  }
-}
-
 // ── main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -278,7 +294,6 @@ async function main() {
 
   console.log("\n🤖  Parsing with Claude...");
   const parsed = await parseWithClaude(latexSource);
-  assertShape(parsed);
 
   const outPath = "./app/data/experiences.json";
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
