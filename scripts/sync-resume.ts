@@ -1,7 +1,7 @@
 // scripts/sync-resume.ts
 //
 // Usage:
-//   npx tsx scripts/sync-resume.ts
+//   npm run sync-resume
 //
 // Required env vars (put in .env.local for local runs, GitHub Secrets for CI):
 //   ANTHROPIC_API_KEY
@@ -231,21 +231,38 @@ async function embedChunks(chunks: Chunk[]): Promise<Row[]> {
   return rows;
 }
 
-// ── step 5: replace all rows in supabase ─────────────────────────────────────
+// ── step 5: upsert rows, then prune leftovers ───────────────────────────────
 
 async function replaceAllRows(rows: Row[]) {
+  const { error: upsertError } = await supabase
+    .from("embeddings")
+    .upsert(rows);
+
+  if (upsertError) throw new Error(`Upsert failed: ${upsertError.message}`);
+
+  // chunk ids are 1..n, so anything above n is stale
   const { error: deleteError } = await supabase
-    .from("embeddings")        
+    .from("embeddings")
     .delete()
-    .gte("id", 0);
+    .gt("id", rows.length);
 
   if (deleteError) throw new Error(`Delete failed: ${deleteError.message}`);
+}
 
-  const { error: insertError } = await supabase
-    .from("embeddings")        
-    .insert(rows);
+// ── shape check: the site's components map over these fields ──────────────────
 
-  if (insertError) throw new Error(`Insert failed: ${insertError.message}`);
+function assertShape(data: any) {
+  for (const key of ["projects", "experience"]) {
+    if (!Array.isArray(data[key])) throw new Error(`Bad parse: ${key} is not an array`);
+    for (const x of data[key]) {
+      if (!Array.isArray(x.tags) || typeof x.type !== "string") {
+        throw new Error(`Bad parse: ${key} item ${x.id ?? "?"} needs tags[] and type`);
+      }
+    }
+  }
+  for (const key of ["languages", "webAndFrameworks", "aiml", "databases", "tools"]) {
+    if (!Array.isArray(data.skills?.[key])) throw new Error(`Bad parse: skills.${key} is not an array`);
+  }
 }
 
 // ── main ──────────────────────────────────────────────────────────────────────
@@ -257,6 +274,7 @@ async function main() {
 
   console.log("\n🤖  Parsing with Claude...");
   const parsed = await parseWithClaude(latexSource);
+  assertShape(parsed);
 
   const outPath = "./app/data/experiences.json";
   fs.mkdirSync(path.dirname(outPath), { recursive: true });

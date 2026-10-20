@@ -138,7 +138,7 @@ app/
 ├── components/    # Hero, TalkingHead (3D avatar), Tabs, Timeline, Projects, …
 ├── data/          # resume.tex (source) + experiences.json (generated)
 └── lib/           # shared types
-scripts/           # sync-resume.ts, embed.ts
+scripts/           # sync-resume.ts
 public/            # avatar.vrm, resume PDF, assets
 ```
 
