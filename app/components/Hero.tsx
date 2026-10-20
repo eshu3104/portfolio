@@ -458,6 +458,7 @@ export default function Hero() {
                                             <button
                                                 key={chip.label}
                                                 onClick={() => handleSend(chip.q)}
+                                                disabled={loading}
                                                 className="text-xs sm:text-sm bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 dark:bg-gray-800/80 dark:hover:bg-gray-700 dark:text-gray-100 dark:border-gray-600 px-4 py-2 rounded-full transition-colors font-medium cursor-pointer shadow-sm"
                                             >
                                                 {chip.label}

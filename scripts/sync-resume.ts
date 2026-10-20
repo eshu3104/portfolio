@@ -263,6 +263,10 @@ function assertShape(data: any) {
   for (const key of ["languages", "webAndFrameworks", "aiml", "databases", "tools"]) {
     if (!Array.isArray(data.skills?.[key])) throw new Error(`Bad parse: skills.${key} is not an array`);
   }
+  if (!Array.isArray(data.volunteering)) throw new Error("Bad parse: volunteering is not an array");
+  for (const v of data.volunteering) {
+    if (!Array.isArray(v.highlights)) throw new Error(`Bad parse: volunteering item ${v.id ?? "?"} needs highlights[]`);
+  }
 }
 
 // ── main ──────────────────────────────────────────────────────────────────────
