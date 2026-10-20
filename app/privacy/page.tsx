@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "A full and transparent account of how eshu.earth collects, processes, stores, and protects your personal data.",
 }
 
-const LAST_UPDATED = "30 May 2026"
+const LAST_UPDATED = "20 October 2026"
 const CONTACT_EMAIL = "contact@eshu.earth"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -52,8 +52,11 @@ const sections: Section[] = [
           This is a personal portfolio site. When you use the AI chat, your{" "}
           <strong>IP address, question, and the AI's response</strong> are logged
           to Supabase and deleted after 30 days. Your IP is also used for
-          rate-limiting via Upstash Redis, where it expires after 60 seconds.
-          Nothing is sold. No cookies. No ads. No trackers.
+          rate-limiting via Upstash Redis, where it expires after about 2 minutes.
+          The AI's response is also converted to synthesised speech via OpenAI's
+          TTS API and played through your browser —{" "}
+          <strong>no audio is recorded from your device</strong>.
+          Nothing is sold. No cookies. No ads. No trackers. One theme preference is kept in localStorage.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
           The full legal detail is below. If something isn't clear, email{" "}
@@ -100,7 +103,7 @@ const sections: Section[] = [
         "Every AI chat message sent",
         "Rate limiting (max 10 req / 60 s) and abuse prevention",
         "Legitimate interests (Art. 6(1)(f) GDPR)",
-        "Supabase logs table + Upstash Redis (60 s TTL)",
+        "Supabase logs table + Upstash Redis (key expires after about 2 minutes)",
       ],
       [
         "Chat question",
@@ -115,6 +118,13 @@ const sections: Section[] = [
         "Logged alongside the question for debugging and monitoring response quality",
         "Legitimate interests (Art. 6(1)(f) GDPR)",
         "Supabase logs table (30-day retention)",
+      ],
+      [
+        "AI response text (for TTS)",
+        "Every AI chat message sent",
+        "Converted to synthesised speech via OpenAI TTS API and played in-browser. Not stored separately.",
+        "Legitimate interests (Art. 6(1)(f) GDPR)",
+        "Transmitted to OpenAI transiently — not written to Supabase or any database on this site",
       ],
       [
         "Name, email address, free-text message",
@@ -159,6 +169,11 @@ const sections: Section[] = [
           "No advertising networks or retargeting pixels are present. Your data is never used for advertising.",
       },
       {
+        label: "Audio input",
+        detail:
+          "This site never accesses your microphone. Audio is output only — the AI's responses are played through your speakers or headphones. No audio is recorded or captured from your device.",
+      },
+      {
         label: "Sensitive personal data",
         detail:
           "This site never asks for or processes special-category data (health, biometric, racial origin, political opinion, religion, sexual orientation, etc.).",
@@ -179,12 +194,12 @@ const sections: Section[] = [
       {
         label: "Upstash Redis rate-limit keys",
         detail:
-          "Each key is a hashed representation of your IP address. Keys have a TTL equal to the sliding window (60 seconds) and are automatically evicted by Redis after that window closes. No IP data persists in Redis beyond 60 seconds.",
+          "Each key contains your IP address in plain text. The chat and text-to-speech limits use a 60-second window and their keys expire after about 2 minutes; the contact form limit uses a 1-hour window and its keys expire after about 2 hours. Redis deletes expired keys automatically.",
       },
       {
-        label: "OpenAI API inputs and outputs",
+        label: "OpenAI API inputs and outputs (chat and TTS)",
         detail:
-          "Your messages are transmitted to OpenAI's API (GPT-4o mini for chat, text-embedding-3-small for semantic search). Per OpenAI's API data usage policy, API inputs and outputs may be retained by OpenAI for up to 30 days for abuse monitoring, after which they are deleted. OpenAI does not use API data to train its models by default. See openai.com/policies/api-data-usage-policies.",
+          "Your messages are transmitted to OpenAI's API for chat completions, embeddings, and text-to-speech conversion. Per OpenAI's API data usage policy, API inputs and outputs may be retained by OpenAI for up to 30 days for abuse monitoring, after which they are deleted. OpenAI does not use API data to train its models by default. See openai.com/policies/api-data-usage-policies.",
       },
       {
         label: "Vercel infrastructure logs",
@@ -217,12 +232,12 @@ const sections: Section[] = [
       {
         label: "Upstash (Redis — rate limiting)",
         detail:
-          "IP addresses are written as rate-limit keys to an Upstash Redis instance with a 60-second TTL. Upstash is GDPR-compliant and does not use your data for any purpose other than serving the Redis API. Privacy policy: upstash.com/privacy",
+          "IP addresses are written as rate-limit keys to an Upstash Redis instance; keys expire after about 2 minutes (chat and text-to-speech) or about 2 hours (contact form). Upstash is GDPR-compliant and does not use your data for any purpose other than serving the Redis API. Privacy policy: upstash.com/privacy",
       },
       {
-        label: "OpenAI (AI responses and embeddings)",
+        label: "OpenAI (AI responses, embeddings, and text-to-speech)",
         detail:
-          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search, and (b) generate a natural language response via GPT-4o mini. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
+          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search, (b) generate a natural language response via GPT-4o mini, and (c) convert that response to synthesised speech via OpenAI's TTS API (tts-1, voice: onyx). No audio is recorded from your device. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
       },
       {
         label: "Resend (transactional email)",
@@ -484,11 +499,13 @@ const sections: Section[] = [
     body: (
       <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
         This site does not use cookies of any kind. No first-party cookies, no
-        third-party cookies, no local storage tokens, no session storage, no
+        third-party cookies, no session storage, no
         tracking pixels, no web beacons, no canvas or browser fingerprinting,
-        and no cross-site tracking of any kind. The only browser-side state used
-        is in-memory React state (chat message history), which is cleared when
-        you close or refresh the page and is never persisted.
+        and no cross-site tracking of any kind. One value is kept in
+        localStorage: your theme preference (&quot;dark&quot; or &quot;light&quot;). It contains
+        no personal data and is never sent to the server. Chat message history
+        is held only in in-memory React state, which is cleared when you close
+        or refresh the page.
       </p>
     ),
   },

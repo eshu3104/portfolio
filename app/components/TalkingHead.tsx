@@ -21,9 +21,6 @@ interface TalkingHeadProps {
 
 const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 
-const CAMERA_AUTO     = true
-const MANUAL_CAMERA_POS  = new THREE.Vector3(0, 2.6, 2.0)
-const MANUAL_CAMERA_LOOK = new THREE.Vector3(0, 2.0, 0)
 const CAMERA_Z        = 2.0
 const CAMERA_Y_OFFSET = 0.02
 const LOOK_Y_OFFSET   = 0.02
@@ -164,13 +161,8 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     // ── Camera ────────────────────────────────────────────────────────────
     if (cameraRef.current) {
-      if (CAMERA_AUTO) {
-        cameraRef.current.position.set(eyeCenter.x, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z)
-        cameraRef.current.lookAt(eyeCenter.x, eyeCenter.y + LOOK_Y_OFFSET, 0)
-      } else {
-        cameraRef.current.position.copy(MANUAL_CAMERA_POS)
-        cameraRef.current.lookAt(MANUAL_CAMERA_LOOK)
-      }
+      cameraRef.current.position.set(eyeCenter.x, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z)
+      cameraRef.current.lookAt(eyeCenter.x, eyeCenter.y + LOOK_Y_OFFSET, 0)
     }
 
     // ── Eye tracking ──────────────────────────────────────────────────────
@@ -259,7 +251,7 @@ function Scene({ amplitude }: { amplitude: number }) {
       <PerspectiveCamera
         makeDefault
         ref={cameraRef}
-        position={[MANUAL_CAMERA_POS.x, MANUAL_CAMERA_POS.y, MANUAL_CAMERA_POS.z]}
+        position={[0, 2.6, 2.0]}
         fov={18}
         near={0.01}
         far={10}
