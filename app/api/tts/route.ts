@@ -6,7 +6,7 @@ import { Redis } from "@upstash/redis"
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! })
 const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
-  limiter: Ratelimit.slidingWindow(30, "60 s"),
+  limiter: Ratelimit.slidingWindow(60, "60 s"),
   prefix: "ratelimit:tts",
 })
 

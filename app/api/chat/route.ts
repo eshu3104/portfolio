@@ -21,7 +21,6 @@ export async function POST(req: NextRequest) {
     } catch {
         return new Response("Invalid request.", { status: 400, headers: TEXT })
     }
-    question = question.slice(0, 500)
 
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'anonymous'
 
@@ -37,6 +36,7 @@ export async function POST(req: NextRequest) {
     if (typeof question !== 'string' || !question.trim()) {
         return new Response("Missing question.", { status: 400, headers: TEXT })
     }
+    question = question.slice(0, 500)
 
     const { success } = await ratelimit.limit(ip)
     if (!success) {

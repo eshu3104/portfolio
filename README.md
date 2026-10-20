@@ -95,7 +95,7 @@ RESEND_API_KEY=
 Content for both the visible site **and** the avatar's knowledge comes from one place: `app/data/resume.tex`.
 
 ```bash
-npx tsx scripts/sync-resume.ts
+npm run sync-resume   # loads .env.local
 ```
 
 This single command:
@@ -125,7 +125,7 @@ Pushing the committed JSON then triggers a Vercel redeploy, so the live site and
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
-| `npx tsx scripts/sync-resume.ts` | Regenerate résumé JSON + embeddings from LaTeX |
+| `npm run sync-resume` | Regenerate résumé JSON + embeddings from LaTeX |
 
 ## Project structure
 

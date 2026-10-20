@@ -279,10 +279,11 @@ export default function Hero() {
                 const text = decoder.decode(value, { stream: true })
                 ttsBuffer += text
 
-                const sentenceEnd = ttsBuffer.search(/[.!?]\s/)
-                const wordCount = ttsBuffer.trim().split(/\s+/).length
-
-                if (sentenceEnd !== -1 || wordCount >= 10) {
+                // One read can hold several sentences, so cut every complete chunk
+                while (true) {
+                    const sentenceEnd = ttsBuffer.search(/[.!?]\s/)
+                    const wordCount = ttsBuffer.trim().split(/\s+/).length
+                    if (sentenceEnd === -1 && wordCount < 10) break
                     const cutAt = sentenceEnd !== -1
                         ? sentenceEnd + 1
                         : ttsBuffer.lastIndexOf(" ")

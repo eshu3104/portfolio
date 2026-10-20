@@ -101,7 +101,7 @@ const sections: Section[] = [
       [
         "IP address",
         "Every AI chat message sent",
-        "Rate limiting (max 10 req / 60 s) and abuse prevention",
+        "Rate limiting (chat: max 10 req / 60 s; text-to-speech: max 60 req / 60 s) and abuse prevention",
         "Legitimate interests (Art. 6(1)(f) GDPR)",
         "Supabase logs table + Upstash Redis (key expires after about 2 minutes)",
       ],
@@ -124,7 +124,7 @@ const sections: Section[] = [
         "Every AI chat message sent",
         "Converted to synthesised speech via OpenAI TTS API and played in-browser. Not stored separately.",
         "Legitimate interests (Art. 6(1)(f) GDPR)",
-        "Transmitted to OpenAI transiently — not written to Supabase or any database on this site",
+        "Same text as the logged AI response above; sent to OpenAI for conversion. The generated audio is not stored",
       ],
       [
         "Name, email address, free-text message",
