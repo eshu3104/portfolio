@@ -20,8 +20,8 @@ Alongside the avatar, the résumé content (experience, projects, skills, awards
 ## Features
 
 - 🤖 **RAG-powered chat** — answers grounded in my résumé via semantic search; no hallucinated details.
-- 🗣️ **Real-time text-to-speech** with amplitude-driven lip-sync on a `.vrm` avatar.
-- 🎭 **3D avatar** — blinking, idle sway, and cursor/touch eye-tracking (three.js + VRM).
+- 🗣️ **Real-time text-to-speech** with amplitude-driven lip-sync on a `.glb` avatar.
+- 🎭 **3D avatar** — blinking, idle sway, and cursor/touch eye-tracking (three.js, shape-key visemes).
 - 📄 **Automated résumé pipeline** — LaTeX → structured JSON + vector embeddings, one command.
 - 🌓 **Dark mode**, responsive layout, and Framer Motion animations throughout.
 - 📨 **Contact form** with rate limiting and email delivery.
@@ -33,7 +33,7 @@ Alongside the avatar, the résumé content (experience, projects, skills, awards
 |------|-------|
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4, Framer Motion |
-| 3D / Avatar | three.js, @react-three/fiber, @react-three/drei, @pixiv/three-vrm |
+| 3D / Avatar | three.js, @react-three/fiber, @react-three/drei |
 | AI / RAG | OpenAI (embeddings + `gpt-4o-mini` chat + `tts-1` speech), Supabase pgvector |
 | Résumé sync | Anthropic Claude (LaTeX → JSON parsing) |
 | Infra | Supabase (Postgres + vector search), Upstash Redis (rate limiting), Resend (email) |
@@ -53,7 +53,7 @@ Alongside the avatar, the résumé content (experience, projects, skills, awards
       └────────────────┼─▶│ /api/tts     │─speech▶ OpenAI tts-1       │
                        │  └──────┬───────┘                            │
  ┌─────────┐           │         │ PCM audio                          │
- │ 3D VRM  │◀─amplitude┼─ WebAudio queue ◀──────┘                     │
+ │ 3D GLB  │◀─amplitude┼─ WebAudio queue ◀──────┘                     │
  │ avatar  │  lip-sync │                                              │
  └─────────┘           └─────────────────────────────────────────────┘
 ```
@@ -139,7 +139,7 @@ app/
 ├── data/          # resume.tex (source) + experiences.json (generated)
 └── lib/           # shared types
 scripts/           # sync-resume.ts
-public/            # avatar.vrm, resume PDF, assets
+public/            # avatar.glb (local, gitignored), resume PDF, assets
 ```
 
 ---

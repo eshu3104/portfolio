@@ -3,7 +3,6 @@
 import { useEffect, useRef, useCallback } from "react"
 import * as THREE from "three"
 import { Canvas, useFrame } from "@react-three/fiber"
-import { VRMLoaderPlugin, VRMHumanBoneName, VRM } from "@pixiv/three-vrm"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { PerspectiveCamera } from "@react-three/drei"
 
@@ -29,35 +28,49 @@ const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
 const EYE_SENSITIVITY = 0.5
 
-// ─── VRM loader ───────────────────────────────────────────────────────────────
+// Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
+const MOUTH_GAIN      = 4
 
-function VRMModel({ onLoad }: { onLoad: (vrm: VRM) => void }) {
+// ─── Avatar loader ────────────────────────────────────────────────────────────
+// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R; shape keys aa ih ou ee oh blink.
+
+function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group) => void }) {
   const sceneRef = useRef<THREE.Group | null>(null)
 
   useEffect(() => {
-    const loader = new GLTFLoader()
-    loader.register((parser) => new VRMLoaderPlugin(parser))
-    loader.load(
-      "/avatar.vrm",
+    new GLTFLoader().load(
+      "/avatar.glb",
       (gltf) => {
-        const vrm: VRM = gltf.userData.vrm
-        vrm.scene.rotation.y = Math.PI
-        sceneRef.current?.add(vrm.scene)
-        onLoad(vrm)
+        sceneRef.current?.add(gltf.scene)
+        onLoad(gltf.scene)
       },
       undefined,
-      (err) => console.error("VRM load error:", err)
+      (err) => console.error("Avatar load error:", err)
     )
   }, [onLoad])
 
   return <group ref={sceneRef} />
 }
 
+// Set a shape key on every mesh that has it, so lashes, teeth and tongue follow the face
+function setShape(meshes: THREE.Mesh[], name: string, value: number) {
+  for (const mesh of meshes) {
+    const i = mesh.morphTargetDictionary![name]
+    if (i !== undefined) mesh.morphTargetInfluences![i] = value
+  }
+}
+
+// Bones keep their rest pose; offsets are applied on top, in the parent's frame.
+function applyOffset(bone: THREE.Object3D, rest: THREE.Quaternion, offset: THREE.Euler, q: THREE.Quaternion) {
+  bone.quaternion.multiplyQuaternions(q.setFromEuler(offset), rest)
+}
+
 // ─── Scene ────────────────────────────────────────────────────────────────────
 
 function Scene({ amplitude }: { amplitude: number }) {
   const amplitudeRef = useRef(0)
-  const vrmRef    = useRef<VRM | null>(null)
+  const loadedRef = useRef(false)
+  const morphMeshesRef = useRef<THREE.Mesh[]>([])
   const clockRef  = useRef(new THREE.Clock())
   const mouseRef  = useRef(new THREE.Vector2(0, 0))
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
@@ -66,15 +79,18 @@ function Scene({ amplitude }: { amplitude: number }) {
   // Reusable vectors — never allocated inside the frame loop
   const eyeCenterRef = useRef(new THREE.Vector3())
   const tempVecRef   = useRef(new THREE.Vector3())
+  const tempQuatRef  = useRef(new THREE.Quaternion())
 
-  // Cached bone refs
-  const headRef          = useRef<THREE.Object3D | null>(null)
-  const leftEyeRef       = useRef<THREE.Object3D | null>(null)
-  const rightEyeRef      = useRef<THREE.Object3D | null>(null)
-  const neckRef          = useRef<THREE.Object3D | null>(null)
-  const spineRef         = useRef<THREE.Object3D | null>(null)
-  const leftUpperArmRef  = useRef<THREE.Object3D | null>(null)
-  const rightUpperArmRef = useRef<THREE.Object3D | null>(null)
+  // Cached bone refs, their rest rotations, and the offsets animated on top
+  const headRef     = useRef<THREE.Object3D | null>(null)
+  const leftEyeRef  = useRef<THREE.Object3D | null>(null)
+  const rightEyeRef = useRef<THREE.Object3D | null>(null)
+  const neckRef     = useRef<THREE.Object3D | null>(null)
+  const spineRef    = useRef<THREE.Object3D | null>(null)
+  const restRef     = useRef(new Map<THREE.Object3D, THREE.Quaternion>())
+  const eyeOffsetRef   = useRef(new THREE.Euler())
+  const neckOffsetRef  = useRef(new THREE.Euler())
+  const spineOffsetRef = useRef(new THREE.Euler())
 
   // Lip-sync
   const speakPhaseRef   = useRef(0)
@@ -87,25 +103,23 @@ function Scene({ amplitude }: { amplitude: number }) {
   const blinkValueRef        = useRef(0)
   const nextBlinkIntervalRef = useRef(3 + Math.random() * 3)
 
-  const handleVRMLoad = useCallback((vrm: VRM) => {
-    vrmRef.current         = vrm
-    headRef.current        = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Head)          ?? null
-    leftEyeRef.current     = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.LeftEye)        ?? null
-    rightEyeRef.current    = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.RightEye)       ?? null
-    neckRef.current        = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Neck)           ?? null
-    spineRef.current       = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Spine)          ?? null
-    leftUpperArmRef.current  = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.LeftUpperArm)  ?? null
-    rightUpperArmRef.current = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.RightUpperArm) ?? null
+  const handleLoad = useCallback((scene: THREE.Group) => {
+    headRef.current     = scene.getObjectByName("Head")  ?? null
+    leftEyeRef.current  = scene.getObjectByName("Eye_L") ?? null
+    rightEyeRef.current = scene.getObjectByName("Eye_R") ?? null
+    neckRef.current     = scene.getObjectByName("Neck")  ?? null
+    spineRef.current    = scene.getObjectByName("Spine") ?? null
 
-    // Arms set once — never change
-    if (leftUpperArmRef.current) {
-      leftUpperArmRef.current.rotation.z = 1.2
-      leftUpperArmRef.current.rotation.x = 0.1
+    for (const bone of [leftEyeRef.current, rightEyeRef.current, neckRef.current, spineRef.current]) {
+      if (bone) restRef.current.set(bone, bone.quaternion.clone())
     }
-    if (rightUpperArmRef.current) {
-      rightUpperArmRef.current.rotation.z = -1.2
-      rightUpperArmRef.current.rotation.x = 0.1
-    }
+
+    const meshes: THREE.Mesh[] = []
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.morphTargetDictionary) meshes.push(o)
+    })
+    morphMeshesRef.current = meshes
+    loadedRef.current = true
   }, [])
 
   useEffect(() => {
@@ -140,8 +154,8 @@ function Scene({ amplitude }: { amplitude: number }) {
   }, [])
 
   useFrame(() => {
-    const vrm = vrmRef.current
-    if (!vrm) return
+    if (!loadedRef.current) return
+    const morphMeshes = morphMeshesRef.current
 
     const delta = clockRef.current.getDelta()
     tRef.current += delta
@@ -166,35 +180,36 @@ function Scene({ amplitude }: { amplitude: number }) {
     }
 
     // ── Eye tracking ──────────────────────────────────────────────────────
-    const targetRotX = THREE.MathUtils.clamp( mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
-    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
+    // The avatar faces +Z, so +X pitches down and +Y turns to the viewer's right: negate the mouse
+    const targetRotX = THREE.MathUtils.clamp(-mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
+    const targetRotY = THREE.MathUtils.clamp(-mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
 
-    if (leftEyeRef.current) {
-      leftEyeRef.current.rotation.x = THREE.MathUtils.lerp(leftEyeRef.current.rotation.x, targetRotX, 0.1)
-      leftEyeRef.current.rotation.y = THREE.MathUtils.lerp(leftEyeRef.current.rotation.y, targetRotY, 0.1)
-    }
-    if (rightEyeRef.current) {
-      rightEyeRef.current.rotation.x = THREE.MathUtils.lerp(rightEyeRef.current.rotation.x, targetRotX, 0.1)
-      rightEyeRef.current.rotation.y = THREE.MathUtils.lerp(rightEyeRef.current.rotation.y, targetRotY, 0.1)
-    }
+    const rest = restRef.current
+    const q    = tempQuatRef.current
+    const eyeOffset = eyeOffsetRef.current
+    eyeOffset.x = THREE.MathUtils.lerp(eyeOffset.x, targetRotX, 0.1)
+    eyeOffset.y = THREE.MathUtils.lerp(eyeOffset.y, targetRotY, 0.1)
+    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  rest.get(leftEyeRef.current)!,  eyeOffset, q)
+    if (rightEyeRef.current) applyOffset(rightEyeRef.current, rest.get(rightEyeRef.current)!, eyeOffset, q)
 
     // ── Neck follow ───────────────────────────────────────────────────────
     if (neckRef.current) {
-      const headTargetY = THREE.MathUtils.clamp(mouseRef.current.x * 0.15, -0.2, 0.2)
-      const headTargetX = THREE.MathUtils.clamp(mouseRef.current.y * 0.08, -0.1, 0.1)
-      neckRef.current.rotation.y = THREE.MathUtils.lerp(neckRef.current.rotation.y, headTargetY, 0.04)
-      neckRef.current.rotation.x = THREE.MathUtils.lerp(neckRef.current.rotation.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
-      neckRef.current.rotation.z = THREE.MathUtils.lerp(neckRef.current.rotation.z, Math.sin(t * 0.4) * 0.02, 0.04)
+      const headTargetY = THREE.MathUtils.clamp(-mouseRef.current.x * 0.15, -0.2, 0.2)
+      const headTargetX = THREE.MathUtils.clamp(-mouseRef.current.y * 0.08, -0.1, 0.1)
+      const neckOffset = neckOffsetRef.current
+      neckOffset.y = THREE.MathUtils.lerp(neckOffset.y, headTargetY, 0.04)
+      neckOffset.x = THREE.MathUtils.lerp(neckOffset.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
+      neckOffset.z = THREE.MathUtils.lerp(neckOffset.z, Math.sin(t * 0.4) * 0.02, 0.04)
+      applyOffset(neckRef.current, rest.get(neckRef.current)!, neckOffset, q)
     }
 
     // ── Lip-sync (amplitude-driven) ───────────────────────────────────────
-    const exprMgr = vrm.expressionManager
-    if (exprMgr) {
+    {
       const isSpeaking = amplitudeRef.current > 0.01
 
       if (isSpeaking) {
         // Drive mouth open directly from real audio amplitude
-        mouthOpenRef.current = THREE.MathUtils.lerp(mouthOpenRef.current, amplitudeRef.current * 2.5, 0.4)
+        mouthOpenRef.current = THREE.MathUtils.lerp(mouthOpenRef.current, Math.min(1, amplitudeRef.current * MOUTH_GAIN), 0.4)
 
 
         // Cycle visemes in sync with amplitude rhythm
@@ -202,16 +217,16 @@ function Scene({ amplitude }: { amplitude: number }) {
         const idx = Math.floor(speakPhaseRef.current * 0.6) % VISEME_SHAPES.length
         const nextViseme = VISEME_SHAPES[idx]
         if (nextViseme !== activeVisemeRef.current) {
-          exprMgr.setValue(activeVisemeRef.current, 0)
+          setShape(morphMeshes, activeVisemeRef.current, 0)
           activeVisemeRef.current = nextViseme
         }
-        exprMgr.setValue(activeVisemeRef.current, mouthOpenRef.current)
+        setShape(morphMeshes, activeVisemeRef.current, mouthOpenRef.current)
       } else if (mouthOpenRef.current > 0.001) {
         // Decay mouth closed when no audio
         mouthOpenRef.current *= 0.82
-        exprMgr.setValue(activeVisemeRef.current, mouthOpenRef.current)
+        setShape(morphMeshes, activeVisemeRef.current, mouthOpenRef.current)
         if (mouthOpenRef.current <= 0.001) {
-          exprMgr.setValue(activeVisemeRef.current, 0)
+          setShape(morphMeshes, activeVisemeRef.current, 0)
           mouthOpenRef.current = 0
         }
       }
@@ -235,15 +250,13 @@ function Scene({ amplitude }: { amplitude: number }) {
         blinkTimerRef.current = 0
       }
     }
-    exprMgr?.setValue("blink", blinkValueRef.current)
+    setShape(morphMeshes, "blink", blinkValueRef.current)
 
     // ── Idle sway ─────────────────────────────────────────────────────────
     if (spineRef.current) {
-      spineRef.current.rotation.z = Math.sin(t * 0.3) * 0.008
+      spineOffsetRef.current.z = Math.sin(t * 0.3) * 0.008
+      applyOffset(spineRef.current, rest.get(spineRef.current)!, spineOffsetRef.current, q)
     }
-
-    // ── VRM update LAST — must not overwrite our bone rotations ──────────
-    vrm.update(delta)
   })
 
   return (
@@ -259,7 +272,7 @@ function Scene({ amplitude }: { amplitude: number }) {
       <ambientLight intensity={0.6} />
       <directionalLight position={[1, 2, 2]} intensity={1.2} castShadow />
       <directionalLight position={[-1, 0, 1]} intensity={0.4} color="#c4b5fd" />
-      <VRMModel onLoad={handleVRMLoad} />
+      <AvatarModel onLoad={handleLoad} />
     </>
   )
 }
