@@ -20,19 +20,24 @@ interface TalkingHeadProps {
 
 const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 
-const CAMERA_Z        = 2.0
-const CAMERA_Y_OFFSET = 0.02
-const LOOK_Y_OFFSET   = 0.02
+const CAMERA_Z        = 1.65
+const CAMERA_Y_OFFSET = 0.0
+const LOOK_Y_OFFSET   = -0.02
 
 const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
 const EYE_SENSITIVITY = 0.5
 
+// Resting expression, and how far the arms drop from the bind A-pose (radians)
+const HAPPY    = 0.6
+const ARM_DROP = 0.75
+
 // Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
 const MOUTH_GAIN      = 4
 
 // ─── Avatar loader ────────────────────────────────────────────────────────────
-// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R; shape keys aa ih ou ee oh blink.
+// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R (UpperArm_L / UpperArm_R optional);
+// shape keys aa ih ou ee oh blink (happy optional).
 
 function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group) => void }) {
   const sceneRef = useRef<THREE.Group | null>(null)
@@ -58,6 +63,14 @@ function setShape(meshes: THREE.Mesh[], name: string, value: number) {
     const i = mesh.morphTargetDictionary![name]
     if (i !== undefined) mesh.morphTargetInfluences![i] = value
   }
+}
+
+// Turn a bone about a world axis, whatever its parent's orientation
+function rotateAboutWorldAxis(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
+  const parent = bone.parent!.getWorldQuaternion(new THREE.Quaternion())
+  const turn = new THREE.Quaternion().setFromAxisAngle(axis, angle)
+  // local' = parent⁻¹ · turn · parent · local, so world' = turn · world
+  bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent))
 }
 
 // Bones keep their rest pose; offsets are applied on top, in the parent's frame.
@@ -110,6 +123,13 @@ function Scene({ amplitude }: { amplitude: number }) {
     neckRef.current     = scene.getObjectByName("Neck")  ?? null
     spineRef.current    = scene.getObjectByName("Spine") ?? null
 
+    // Arms down to the sides: the avatar's left arm is on +X, so it drops with a negative turn about Z
+    scene.updateMatrixWorld(true)
+    const leftArm  = scene.getObjectByName("UpperArm_L")
+    const rightArm = scene.getObjectByName("UpperArm_R")
+    if (leftArm)  rotateAboutWorldAxis(leftArm,  new THREE.Vector3(0, 0, 1), -ARM_DROP)
+    if (rightArm) rotateAboutWorldAxis(rightArm, new THREE.Vector3(0, 0, 1),  ARM_DROP)
+
     for (const bone of [leftEyeRef.current, rightEyeRef.current, neckRef.current, spineRef.current]) {
       if (bone) restRef.current.set(bone, bone.quaternion.clone())
     }
@@ -119,6 +139,7 @@ function Scene({ amplitude }: { amplitude: number }) {
       if (o instanceof THREE.Mesh && o.morphTargetDictionary) meshes.push(o)
     })
     morphMeshesRef.current = meshes
+    setShape(meshes, "happy", HAPPY)
     loadedRef.current = true
   }, [])
 
