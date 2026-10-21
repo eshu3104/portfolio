@@ -23,23 +23,29 @@ const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 const CAMERA_Z        = 1.65
 const CAMERA_Y_OFFSET = 0.0
 const LOOK_Y_OFFSET   = -0.02
+// While the wave plays the camera eases back and toward the raised hand (+X), so it stays in frame
+const WAVE_PULLBACK   = 0.4
+const WAVE_SHIFT_X    = 0.07
 
 const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
 const EYE_SENSITIVITY = 0.5
 
-// Resting expression, and how far the arms drop from the bind A-pose (radians)
-const HAPPY    = 0.6
-const ARM_DROP = 0.75
+// Resting expression
+const HAPPY = 0.6
 
 // Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
 const MOUTH_GAIN      = 4
 
-// ─── Avatar loader ────────────────────────────────────────────────────────────
-// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R (UpperArm_L / UpperArm_R optional);
-// shape keys aa ih ou ee oh blink (happy optional).
+// Optional animation clips in the GLB: "Rest" (base pose) and "Wave" (plays once on load).
+// "WaveFace" shape key is eased in and out over FACE_RAMP_S while it plays.
+const FACE_RAMP_S = 0.45
 
-function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group) => void }) {
+// ─── Avatar loader ────────────────────────────────────────────────────────────
+// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R; shape keys aa ih ou ee oh blink
+// (happy, Rest / Wave clips and WaveFace key optional).
+
+function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group, clips: THREE.AnimationClip[]) => void }) {
   const sceneRef = useRef<THREE.Group | null>(null)
 
   useEffect(() => {
@@ -47,7 +53,7 @@ function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group) => void }) {
       "/avatar.glb",
       (gltf) => {
         sceneRef.current?.add(gltf.scene)
-        onLoad(gltf.scene)
+        onLoad(gltf.scene, gltf.animations)
       },
       undefined,
       (err) => console.error("Avatar load error:", err)
@@ -65,20 +71,18 @@ function setShape(meshes: THREE.Mesh[], name: string, value: number) {
   }
 }
 
-// Turn a bone about a world axis, whatever its parent's orientation
-function rotateAboutWorldAxis(bone: THREE.Object3D, axis: THREE.Vector3, angle: number) {
-  const parent = bone.parent!.getWorldQuaternion(new THREE.Quaternion())
-  const turn = new THREE.Quaternion().setFromAxisAngle(axis, angle)
-  // local' = parent⁻¹ · turn · parent · local, so world' = turn · world
-  bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent))
-}
-
-// Bones keep their rest pose; offsets are applied on top about world axes
-// (the rig's own bone axes are arbitrary): local = parent⁻¹ · offset · parent · rest
-function applyOffset(bone: THREE.Object3D, rest: THREE.Quaternion, offset: THREE.Euler, q: THREE.Quaternion, p: THREE.Quaternion) {
+// Turn a bone from its current (clip or rest) pose about world axes
+// (the rig's own bone axes are arbitrary): local = parent⁻¹ · offset · parent · base
+function applyOffset(bone: THREE.Object3D, offset: THREE.Euler, q: THREE.Quaternion, p: THREE.Quaternion, base: THREE.Quaternion) {
+  base.copy(bone.quaternion)
   bone.parent!.getWorldQuaternion(p)
   q.setFromEuler(offset)
-  bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(rest)
+  bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(base)
+}
+
+// Ease the wave's face key (and camera pull) in and out over its first and last FACE_RAMP_S seconds
+function faceRamp(time: number, duration: number) {
+  return THREE.MathUtils.smoothstep(time, 0, FACE_RAMP_S) * (1 - THREE.MathUtils.smoothstep(time, duration - FACE_RAMP_S, duration))
 }
 
 // ─── Scene ────────────────────────────────────────────────────────────────────
@@ -97,6 +101,7 @@ function Scene({ amplitude }: { amplitude: number }) {
   const tempVecRef   = useRef(new THREE.Vector3())
   const tempQuatRef  = useRef(new THREE.Quaternion())
   const parentQuatRef = useRef(new THREE.Quaternion())
+  const baseQuatRef   = useRef(new THREE.Quaternion())
 
   // Cached bone refs, their rest rotations, and the offsets animated on top
   const headRef     = useRef<THREE.Object3D | null>(null)
@@ -109,6 +114,13 @@ function Scene({ amplitude }: { amplitude: number }) {
   const neckOffsetRef  = useRef(new THREE.Euler())
   const spineOffsetRef = useRef(new THREE.Euler())
 
+  // Clips: Rest underneath, the wave once on load
+  const mixerRef        = useRef<THREE.AnimationMixer | null>(null)
+  const restActionRef   = useRef<THREE.AnimationAction | null>(null)
+  const waveRef         = useRef<THREE.AnimationAction | null>(null)
+  const cameraPullRef   = useRef(0)
+  const reduceMotionRef = useRef(false)
+
   // Lip-sync
   const speakPhaseRef   = useRef(0)
   const mouthOpenRef    = useRef(0)
@@ -120,22 +132,29 @@ function Scene({ amplitude }: { amplitude: number }) {
   const blinkValueRef        = useRef(0)
   const nextBlinkIntervalRef = useRef(3 + Math.random() * 3)
 
-  const handleLoad = useCallback((scene: THREE.Group) => {
+  const handleLoad = useCallback((scene: THREE.Group, clips: THREE.AnimationClip[]) => {
     headRef.current     = scene.getObjectByName("Head")  ?? null
     leftEyeRef.current  = scene.getObjectByName("Eye_L") ?? null
     rightEyeRef.current = scene.getObjectByName("Eye_R") ?? null
     neckRef.current     = scene.getObjectByName("Neck")  ?? null
     spineRef.current    = scene.getObjectByName("Spine") ?? null
 
-    // Arms down to the sides: the avatar's left arm is on +X, so it drops with a negative turn about Z
-    scene.updateMatrixWorld(true)
-    const leftArm  = scene.getObjectByName("UpperArm_L")
-    const rightArm = scene.getObjectByName("UpperArm_R")
-    if (leftArm)  rotateAboutWorldAxis(leftArm,  new THREE.Vector3(0, 0, 1), -ARM_DROP)
-    if (rightArm) rotateAboutWorldAxis(rightArm, new THREE.Vector3(0, 0, 1),  ARM_DROP)
-
     for (const bone of [leftEyeRef.current, rightEyeRef.current, neckRef.current, spineRef.current]) {
       if (bone) restRef.current.set(bone, bone.quaternion.clone())
+    }
+
+    const restClip = clips.find((c) => c.name === "Rest")
+    const waveClip = clips.find((c) => c.name === "Wave")
+    if (restClip) {
+      const mixer = new THREE.AnimationMixer(scene)
+      restActionRef.current = mixer.clipAction(restClip).play()
+      if (waveClip && !reduceMotionRef.current) {
+        // Plays once and holds its last frame (the rest pose) until stopped
+        const wave = mixer.clipAction(waveClip).setLoop(THREE.LoopOnce, 1)
+        wave.clampWhenFinished = true
+        waveRef.current = wave.play()
+      }
+      mixerRef.current = mixer
     }
 
     const meshes: THREE.Mesh[] = []
@@ -150,6 +169,10 @@ function Scene({ amplitude }: { amplitude: number }) {
   useEffect(() => {
   amplitudeRef.current = amplitude
 }, [amplitude])
+
+  useEffect(() => {
+    reduceMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }, [])
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -200,23 +223,44 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     // ── Camera ────────────────────────────────────────────────────────────
     if (cameraRef.current) {
-      cameraRef.current.position.set(eyeCenter.x, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z)
-      cameraRef.current.lookAt(eyeCenter.x, eyeCenter.y + LOOK_Y_OFFSET, 0)
+      const camX = eyeCenter.x + cameraPullRef.current * WAVE_SHIFT_X
+      cameraRef.current.position.set(camX, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current * WAVE_PULLBACK)
+      cameraRef.current.lookAt(camX, eyeCenter.y + LOOK_Y_OFFSET, 0)
     }
 
-    // ── Eye tracking ──────────────────────────────────────────────────────
-    // The avatar faces the camera (+Z): +X pitches down, +Y turns toward the viewer's right
-    const targetRotX = THREE.MathUtils.clamp(-mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
-    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
-
-    const rest = restRef.current
     const q    = tempQuatRef.current
     const p    = parentQuatRef.current
-    const eyeOffset = eyeOffsetRef.current
-    eyeOffset.x = THREE.MathUtils.lerp(eyeOffset.x, targetRotX, 0.1)
-    eyeOffset.y = THREE.MathUtils.lerp(eyeOffset.y, targetRotY, 0.1)
-    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  rest.get(leftEyeRef.current)!,  eyeOffset, q, p)
-    if (rightEyeRef.current) applyOffset(rightEyeRef.current, rest.get(rightEyeRef.current)!, eyeOffset, q, p)
+    const base = baseQuatRef.current
+
+    // Procedural bones restart from rest each frame; clips (if any) then overwrite them
+    for (const [bone, restQuat] of restRef.current) bone.quaternion.copy(restQuat)
+
+    // ── Clips: Rest underneath, the wave once on load ─────────────────────
+    let faceWeight = 0
+    cameraPullRef.current = 0
+    const wave = waveRef.current
+    if (wave) {
+      const duration = wave.getClip().duration
+      if (wave.time >= duration) {
+        wave.stop()
+        setShape(morphMeshes, "WaveFace", 0)
+        waveRef.current = null
+      } else {
+        faceWeight = cameraPullRef.current = faceRamp(wave.time, duration)
+        setShape(morphMeshes, "WaveFace", faceWeight)
+      }
+    }
+    restActionRef.current?.setEffectiveWeight(waveRef.current ? 0 : 1)
+    mixerRef.current?.update(delta)
+
+    setShape(morphMeshes, "happy", HAPPY * (1 - faceWeight))
+
+    // ── Breathing and idle sway (parents first, so children see this frame's pose) ──
+    if (spineRef.current) {
+      spineOffsetRef.current.x = Math.sin(t * 1.6) * 0.01
+      spineOffsetRef.current.z = Math.sin(t * 0.3) * 0.008
+      applyOffset(spineRef.current, spineOffsetRef.current, q, p, base)
+    }
 
     // ── Neck follow ───────────────────────────────────────────────────────
     if (neckRef.current) {
@@ -226,8 +270,19 @@ function Scene({ amplitude }: { amplitude: number }) {
       neckOffset.y = THREE.MathUtils.lerp(neckOffset.y, headTargetY, 0.04)
       neckOffset.x = THREE.MathUtils.lerp(neckOffset.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
       neckOffset.z = THREE.MathUtils.lerp(neckOffset.z, Math.sin(t * 0.4) * 0.02, 0.04)
-      applyOffset(neckRef.current, rest.get(neckRef.current)!, neckOffset, q, p)
+      applyOffset(neckRef.current, neckOffset, q, p, base)
     }
+
+    // ── Eye tracking ──────────────────────────────────────────────────────
+    // The avatar faces the camera (+Z): +X pitches down, +Y turns toward the viewer's right
+    const targetRotX = THREE.MathUtils.clamp(-mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
+    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
+
+    const eyeOffset = eyeOffsetRef.current
+    eyeOffset.x = THREE.MathUtils.lerp(eyeOffset.x, targetRotX, 0.1)
+    eyeOffset.y = THREE.MathUtils.lerp(eyeOffset.y, targetRotY, 0.1)
+    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  eyeOffset, q, p, base)
+    if (rightEyeRef.current) applyOffset(rightEyeRef.current, eyeOffset, q, p, base)
 
     // ── Lip-sync (amplitude-driven) ───────────────────────────────────────
     {
@@ -277,12 +332,6 @@ function Scene({ amplitude }: { amplitude: number }) {
       }
     }
     setShape(morphMeshes, "blink", blinkValueRef.current)
-
-    // ── Idle sway ─────────────────────────────────────────────────────────
-    if (spineRef.current) {
-      spineOffsetRef.current.z = Math.sin(t * 0.3) * 0.008
-      applyOffset(spineRef.current, rest.get(spineRef.current)!, spineOffsetRef.current, q, p)
-    }
   })
 
   return (
