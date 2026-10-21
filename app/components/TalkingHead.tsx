@@ -23,9 +23,13 @@ const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 const CAMERA_Z        = 1.65
 const CAMERA_Y_OFFSET = 0.0
 const LOOK_Y_OFFSET   = -0.02
-// While the wave plays the camera eases back and toward the raised hand (+X), so it stays in frame
-const WAVE_PULLBACK   = 0.2
-const WAVE_SHIFT_X    = 0.05
+// While a gesture plays the camera eases back (and toward a raised hand, +X) so the hands stay in frame
+const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number }> = {
+  Wave:     { pull: 0.2,  shiftX: 0.05 },
+  SixSeven: { pull: 0.25, shiftX: 0 },
+}
+// The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
+const SIX_SEVEN_IDLE_S = 67
 
 const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
@@ -37,13 +41,13 @@ const HAPPY = 0.6
 // Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
 const MOUTH_GAIN      = 4
 
-// Optional animation clips in the GLB: "Rest" (base pose) and "Wave" (plays once on load).
-// "WaveFace" shape key is eased in and out over FACE_RAMP_S while it plays.
+// Optional animation clips in the GLB: "Rest" (base pose), "Wave" (once on load) and "SixSeven"
+// (after SIX_SEVEN_IDLE_S of idle). A "<Clip>Face" shape key is eased in and out over FACE_RAMP_S.
 const FACE_RAMP_S = 0.45
 
 // ─── Avatar loader ────────────────────────────────────────────────────────────
 // GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R; shape keys aa ih ou ee oh blink
-// (happy, Rest / Wave clips and WaveFace key optional).
+// (happy, Rest / Wave / SixSeven clips and <Clip>Face keys optional).
 
 function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group, clips: THREE.AnimationClip[]) => void }) {
   const sceneRef = useRef<THREE.Group | null>(null)
@@ -80,7 +84,7 @@ function applyOffset(bone: THREE.Object3D, offset: THREE.Euler, q: THREE.Quatern
   bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(base)
 }
 
-// Ease the wave's face key (and camera pull) in and out over its first and last FACE_RAMP_S seconds
+// Ease a gesture's face key (and camera move) in and out over its first and last FACE_RAMP_S seconds
 function faceRamp(time: number, duration: number) {
   return THREE.MathUtils.smoothstep(time, 0, FACE_RAMP_S) * (1 - THREE.MathUtils.smoothstep(time, duration - FACE_RAMP_S, duration))
 }
@@ -114,11 +118,15 @@ function Scene({ amplitude }: { amplitude: number }) {
   const neckOffsetRef  = useRef(new THREE.Euler())
   const spineOffsetRef = useRef(new THREE.Euler())
 
-  // Clips: Rest underneath, the wave once on load
+  // Clips: Rest underneath, the wave once on load, the 6-7 after a long idle
   const mixerRef        = useRef<THREE.AnimationMixer | null>(null)
   const restActionRef   = useRef<THREE.AnimationAction | null>(null)
-  const waveRef         = useRef<THREE.AnimationAction | null>(null)
+  const sixSevenRef     = useRef<THREE.AnimationAction | null>(null)
+  const gestureRef      = useRef<THREE.AnimationAction | null>(null)
+  const gestureFadeRef  = useRef(1)
+  const idleSinceRef    = useRef(0)
   const cameraPullRef   = useRef(0)
+  const cameraShiftRef  = useRef(0)
   const reduceMotionRef = useRef(false)
 
   // Lip-sync
@@ -144,16 +152,19 @@ function Scene({ amplitude }: { amplitude: number }) {
     }
 
     const restClip = clips.find((c) => c.name === "Rest")
-    const waveClip = clips.find((c) => c.name === "Wave")
     if (restClip) {
       const mixer = new THREE.AnimationMixer(scene)
-      restActionRef.current = mixer.clipAction(restClip).play()
-      if (waveClip && !reduceMotionRef.current) {
-        // Plays once and holds its last frame (the rest pose) until stopped
-        const wave = mixer.clipAction(waveClip).setLoop(THREE.LoopOnce, 1)
-        wave.clampWhenFinished = true
-        waveRef.current = wave.play()
+      // Gestures play once and hold their last frame (the rest pose) until stopped
+      const gesture = (name: string) => {
+        const clip = clips.find((c) => c.name === name)
+        if (!clip || reduceMotionRef.current) return null
+        const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1)
+        action.clampWhenFinished = true
+        return action
       }
+      restActionRef.current = mixer.clipAction(restClip).play()
+      sixSevenRef.current = gesture("SixSeven")
+      gestureRef.current = gesture("Wave")?.play() ?? null
       mixerRef.current = mixer
     }
 
@@ -223,8 +234,8 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     // ── Camera ────────────────────────────────────────────────────────────
     if (cameraRef.current) {
-      const camX = eyeCenter.x + cameraPullRef.current * WAVE_SHIFT_X
-      cameraRef.current.position.set(camX, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current * WAVE_PULLBACK)
+      const camX = eyeCenter.x + cameraShiftRef.current
+      cameraRef.current.position.set(camX, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current)
       cameraRef.current.lookAt(camX, eyeCenter.y + LOOK_Y_OFFSET, 0)
     }
 
@@ -235,22 +246,39 @@ function Scene({ amplitude }: { amplitude: number }) {
     // Procedural bones restart from rest each frame; clips (if any) then overwrite them
     for (const [bone, restQuat] of restRef.current) bone.quaternion.copy(restQuat)
 
-    // ── Clips: Rest underneath, the wave once on load ─────────────────────
+    // ── Clips: wave on load, 6-7 after SIX_SEVEN_IDLE_S without speech ────
+    const speaking = amplitudeRef.current > 0.01
+    if (speaking) idleSinceRef.current = t
     let faceWeight = 0
-    cameraPullRef.current = 0
-    const wave = waveRef.current
-    if (wave) {
-      const duration = wave.getClip().duration
-      if (wave.time >= duration) {
-        wave.stop()
-        setShape(morphMeshes, "WaveFace", 0)
-        waveRef.current = null
-      } else {
-        faceWeight = cameraPullRef.current = faceRamp(wave.time, duration)
-        setShape(morphMeshes, "WaveFace", faceWeight)
+    cameraPullRef.current = cameraShiftRef.current = 0
+
+    const gesture = gestureRef.current
+    if (gesture) {
+      const clip = gesture.getClip()
+      // Never over speech: the 6-7 fades out over ~0.3 s once he starts talking (the wave always finishes)
+      if (gestureFadeRef.current < 1 || (speaking && clip.name !== "Wave")) {
+        gestureFadeRef.current = Math.max(0, gestureFadeRef.current - delta / 0.3)
       }
+      if (gesture.time >= clip.duration || gestureFadeRef.current === 0) {
+        gesture.stop()
+        setShape(morphMeshes, clip.name + "Face", 0)
+        gestureRef.current = null
+        idleSinceRef.current = t
+      } else {
+        faceWeight = faceRamp(gesture.time, clip.duration) * gestureFadeRef.current
+        setShape(morphMeshes, clip.name + "Face", faceWeight)
+        gesture.setEffectiveWeight(gestureFadeRef.current)
+        const camera = GESTURE_CAMERA[clip.name]
+        if (camera) {
+          cameraPullRef.current  = faceWeight * camera.pull
+          cameraShiftRef.current = faceWeight * camera.shiftX
+        }
+      }
+    } else if (sixSevenRef.current && t - idleSinceRef.current >= SIX_SEVEN_IDLE_S) {
+      gestureRef.current = sixSevenRef.current.reset().play()
+      gestureFadeRef.current = 1
     }
-    restActionRef.current?.setEffectiveWeight(waveRef.current ? 0 : 1)
+    restActionRef.current?.setEffectiveWeight(gestureRef.current ? 1 - gestureFadeRef.current : 1)
     mixerRef.current?.update(delta)
 
     setShape(morphMeshes, "happy", HAPPY * (1 - faceWeight))
