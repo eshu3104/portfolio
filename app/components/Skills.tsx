@@ -7,25 +7,17 @@ import type { Transition } from "framer-motion"
 export default function Skills() {
     const resumeData = data as ResumeData
 
-    const categories = [
-        { label: "Languages", items: resumeData.skills.languages },
-        { label: "Web & Frameworks", items: resumeData.skills.webAndFrameworks },
-        { label: "AI / ML", items: resumeData.skills.aiml },
-        { label: "Databases", items: resumeData.skills.databases },
-        { label: "Tools", items: resumeData.skills.tools },
-    ]
-
     return (
         <div className="space-y-6">
-            {categories.map((category, i) => (
+            {resumeData.skills.map((category, i) => (
                 <motion.div
-                    key={category.label}
+                    key={category.category}
                     initial={{ opacity: 0, y: 12 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
                     transition={{ duration: 0.4, delay: i * 0.08, ease: "easeOut" } as Transition}
                 >
-                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">{category.label}</p>
+                    <p className="text-sm font-medium text-gray-600 dark:text-gray-300 mb-2">{category.category}</p>
                     <div className="flex flex-wrap gap-2 mt-1">
                         {category.items.map((skill, j) => (
                             <motion.span

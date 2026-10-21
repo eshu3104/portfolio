@@ -64,6 +64,23 @@ export interface Certification {
   expires?: string;
 }
 
+export interface OtherItem {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  date: string | null;
+  location: string | null;
+  url: string | null;
+  tags: string[];
+  highlights: string[];
+}
+
+export interface OtherSection {
+  id: string;
+  title: string;
+  items: OtherItem[];
+}
+
 export interface ResumeData {
   education: Education[];
   experience: Experience[];
@@ -72,11 +89,6 @@ export interface ResumeData {
   volunteering: Volunteering[];
   awards: Award[];
   certifications: Certification[];
-  skills: {
-    languages: string[];
-    webAndFrameworks: string[];
-    aiml: string[];
-    databases: string[];
-    tools: string[];
-  };
+  skills: { category: string; items: string[] }[];
+  otherSections: OtherSection[];
 }

@@ -3,15 +3,16 @@ import { useEffect, useState } from "react"
 import Timeline from "./Timeline"
 import Projects from "./Projects"
 import Skills from "./Skills"
-import Volunteering from "./Volunteering"
+import Cards from "./Cards"
 import Awards from "./Awards"
 import Certifications from "./Certifications"
 import Research from "./Research"
+import data from "../data/experiences.json"
+import { ResumeData } from "../lib/types"
 
-const tabIds = ["timeline", "projects", "skills", "volunteering", "research", "awards", "certifications"] as const
-type TabId = (typeof tabIds)[number]
+const resumeData = data as ResumeData
 
-const tabs: { id: TabId; label: string }[] = [
+const fixedTabs = [
   { id: "timeline", label: "Timeline" },
   { id: "projects", label: "Projects" },
   { id: "skills", label: "Skills" },
@@ -21,14 +22,23 @@ const tabs: { id: TabId; label: string }[] = [
   { id: "certifications", label: "Certifications" },
 ]
 
+// fixed tabs win if an extra section's id collides
+const extraSections = resumeData.otherSections.filter((s) => !fixedTabs.some((t) => t.id === s.id))
+const tabs = [...fixedTabs, ...extraSections.map((s) => ({ id: s.id, label: s.title }))]
+
+const volunteerCards = resumeData.volunteering.map((v) => ({
+  id: v.id, title: v.role, subtitle: v.organization, date: v.date,
+  location: v.location ?? null, url: null, tags: [], highlights: v.highlights,
+}))
+
 export default function Tabs() {
-  const [activeTab, setActiveTab] = useState<TabId>("timeline")
+  const [activeTab, setActiveTab] = useState("timeline")
 
   useEffect(() => {
     const applyHash = () => {
       const hash = window.location.hash.replace("#", "")
-      if (tabIds.includes(hash as TabId)) {
-        setActiveTab(hash as TabId)
+      if (tabs.some((t) => t.id === hash)) {
+        setActiveTab(hash)
       }
     }
     applyHash()
@@ -36,7 +46,7 @@ export default function Tabs() {
     return () => window.removeEventListener("hashchange", applyHash)
   }, [])
 
-  const handleTab = (id: TabId) => {
+  const handleTab = (id: string) => {
     window.location.hash = id
     setActiveTab(id)
   }
@@ -62,10 +72,11 @@ export default function Tabs() {
       {activeTab === "timeline"       && <Timeline />}
       {activeTab === "projects"       && <Projects />}
       {activeTab === "skills"         && <Skills />}
-      {activeTab === "volunteering"   && <Volunteering />}
+      {activeTab === "volunteering"   && <Cards items={volunteerCards} />}
       {activeTab === "research"       && <Research />}
       {activeTab === "awards"         && <Awards />}
       {activeTab === "certifications" && <Certifications />}
+      {extraSections.map((s) => activeTab === s.id && <Cards key={s.id} items={s.items} />)}
     </section>
   )
 }

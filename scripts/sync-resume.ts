@@ -81,11 +81,15 @@ const sections = {
     id: str, title: str, event: nullable, award: nullable, date: str, url: nullable, type: str,
     tags: strs, team: nullStrs, description: str, highlights: nullStrs,
   })),
-  skills: obj({ languages: strs, webAndFrameworks: strs, aiml: strs, databases: strs, tools: strs }),
+  skills: list(obj({ category: str, items: strs })),
   volunteering: list(obj({ id: str, role: str, organization: str, date: str, location: nullable, highlights: strs })),
   awards: list(obj({ id: str, name: str, issuer: str, date: str })),
   certifications: list(obj({ name: str, issuer: str, issued: str, expires: nullable })),
   languages: list(obj({ language: str, proficiency: str })),
+  // catch-all so new résumé sections show up without code changes
+  otherSections: list(obj({ id: str, title: str, items: list(obj({
+    id: str, title: str, subtitle: nullable, date: nullable, location: nullable, url: nullable, tags: strs, highlights: strs,
+  })) })),
 };
 
 // The whole schema is too large for the API to compile in one request
@@ -94,7 +98,7 @@ const GROUPS: (keyof typeof sections)[][] = [
   ["name", "contact", "education", "research"],
   ["experience"],
   ["projects"],
-  ["skills", "volunteering", "awards", "certifications", "languages"],
+  ["skills", "volunteering", "awards", "certifications", "languages", "otherSections"],
 ];
 
 async function parseWithClaude(latexSource: string): Promise<object> {
@@ -120,6 +124,8 @@ Rules:
 - id fields: kebab-case slugs, e.g. "exp-rbc", "proj-foodbridge"
 - technical field on experience: true if the role is technical, false otherwise
 - Use null for any field the resume doesn't mention.
+- skills: one entry per skill category, using the resume's own category names
+- otherSections: resume sections whose content doesn't belong in any of: name, contact, education, experience, research, projects, skills, volunteering, awards, certifications, languages. Don't repeat content placed elsewhere. Empty array if none.
 
 LATEX SOURCE:
 ${latexSource}
@@ -208,13 +214,8 @@ function buildChunks(data: any): Chunk[] {
   }
 
   // skills
-  const s = data.skills ?? {};
   push(
-    `Skills — Languages: ${s.languages?.join(", ")}. ` +
-    `Web & Frameworks: ${s.webAndFrameworks?.join(", ")}. ` +
-    `AI/ML: ${s.aiml?.join(", ")}. ` +
-    `Databases: ${s.databases?.join(", ")}. ` +
-    `Tools: ${s.tools?.join(", ")}.`,
+    "Skills — " + (data.skills ?? []).map((s: { category: string; items: string[] }) => `${s.category}: ${s.items.join(", ")}.`).join(" "),
     { type: "skills" }
   );
 
@@ -238,6 +239,19 @@ function buildChunks(data: any): Chunk[] {
     .map((c: any) => `${c.name} — ${c.issuer} (${c.issued})`)
     .join("; ");
   push(`Certifications: ${certText}.`, { type: "certifications" });
+
+  // any other résumé sections
+  for (const sec of data.otherSections ?? []) {
+    for (const item of sec.items) {
+      push(
+        `${sec.title}: ${item.title}` +
+        (item.subtitle ? ` at ${item.subtitle}` : "") +
+        (item.date     ? ` (${item.date})`      : "") +
+        `. ${item.highlights.join(" ")}`,
+        { type: sec.id, id: item.id, url: item.url }
+      );
+    }
+  }
 
   return chunks;
 }

@@ -595,66 +595,81 @@
       ]
     }
   ],
-  "skills": {
-    "languages": [
-      "Python",
-      "Java",
-      "C",
-      "JavaScript",
-      "TypeScript",
-      "SQL",
-      "MySQL",
-      "PostgreSQL",
-      "Swift",
-      "Visual Basic",
-      "Bash"
-    ],
-    "webAndFrameworks": [
-      "HTML/CSS",
-      "Node.js",
-      "Flask",
-      "FastAPI",
-      "React",
-      "REST APIs",
-      "WebSockets",
-      "Chrome Extensions"
-    ],
-    "aiml": [
-      "OpenAI API",
-      "Google Gemini API",
-      "RAG architecture",
-      "vector embeddings",
-      "semantic search",
-      "prompt engineering",
-      "NLP",
-      "scikit-learn",
-      "HistGradientBoosting",
-      "reinforcement learning"
-    ],
-    "databases": [
-      "SQL Server Management Studio",
-      "Microsoft Access",
-      "Azure DevOps",
-      "SharePoint",
-      "DataGrip",
-      "SSIS",
-      "Power Platform"
-    ],
-    "tools": [
-      "Git",
-      "GitHub",
-      "PowerShell",
-      "Power Apps",
-      "Power Automate",
-      "PowerBI",
-      "ServiceNow",
-      "Figma",
-      "Draw.io",
-      "Pillow",
-      "BeautifulSoup",
-      "Docker"
-    ]
-  },
+  "skills": [
+    {
+      "category": "Languages",
+      "items": [
+        "Python",
+        "Java",
+        "C",
+        "JavaScript",
+        "TypeScript",
+        "SQL",
+        "MySQL",
+        "PostgreSQL",
+        "Swift",
+        "Visual Basic",
+        "Bash"
+      ]
+    },
+    {
+      "category": "Web & Frameworks",
+      "items": [
+        "HTML/CSS",
+        "Node.js",
+        "Flask",
+        "FastAPI",
+        "React",
+        "REST APIs",
+        "WebSockets",
+        "Chrome Extensions"
+      ]
+    },
+    {
+      "category": "AI / ML",
+      "items": [
+        "OpenAI API",
+        "Google Gemini API",
+        "RAG architecture",
+        "vector embeddings",
+        "semantic search",
+        "prompt engineering",
+        "NLP",
+        "scikit-learn",
+        "HistGradientBoosting",
+        "reinforcement learning"
+      ]
+    },
+    {
+      "category": "Databases",
+      "items": [
+        "SQL Server Management Studio",
+        "Microsoft Access",
+        "Azure DevOps",
+        "SharePoint",
+        "DataGrip",
+        "SSIS",
+        "Power Platform"
+      ]
+    },
+    {
+      "category": "Tools",
+      "items": [
+        "Git",
+        "GitHub",
+        "PowerShell",
+        "Power Apps",
+        "Power Automate",
+        "PowerBI",
+        "ServiceNow",
+        "Figma",
+        "Draw.io",
+        "Pillow",
+        "BeautifulSoup",
+        "Docker"
+      ]
+    }
+  ],
   "volunteering": [
     {
       "id": "vol-python-workshop",
@@ -800,5 +815,6 @@
       "language": "French",
       "proficiency": "Working Proficiency"
     }
-  ]
+  ],
+  "otherSections": []
 }
