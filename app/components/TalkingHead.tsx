@@ -23,10 +23,11 @@ const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 const CAMERA_Z        = 1.65
 const CAMERA_Y_OFFSET = 0.0
 const LOOK_Y_OFFSET   = -0.02
-// While a gesture plays the camera eases back (and toward a raised hand, +X) so the hands stay in frame
-const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number }> = {
-  Wave:     { pull: 0.2,  shiftX: 0.05 },
-  SixSeven: { pull: 0.25, shiftX: 0 },
+// While a gesture plays the camera eases back, sideways (toward a raised hand, +X) and down
+// (toward hands held low), so the hands stay in frame
+const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: number }> = {
+  Wave:     { pull: 0.2, shiftX: 0.05, dropY: 0 },
+  SixSeven: { pull: 0.6, shiftX: 0,    dropY: 0.19 },
 }
 // The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
 const SIX_SEVEN_IDLE_S = 67
@@ -127,6 +128,7 @@ function Scene({ amplitude }: { amplitude: number }) {
   const idleSinceRef    = useRef(0)
   const cameraPullRef   = useRef(0)
   const cameraShiftRef  = useRef(0)
+  const cameraDropRef   = useRef(0)
   const reduceMotionRef = useRef(false)
 
   // Lip-sync
@@ -235,8 +237,9 @@ function Scene({ amplitude }: { amplitude: number }) {
     // ── Camera ────────────────────────────────────────────────────────────
     if (cameraRef.current) {
       const camX = eyeCenter.x + cameraShiftRef.current
-      cameraRef.current.position.set(camX, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current)
-      cameraRef.current.lookAt(camX, eyeCenter.y + LOOK_Y_OFFSET, 0)
+      const camY = eyeCenter.y - cameraDropRef.current
+      cameraRef.current.position.set(camX, camY + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current)
+      cameraRef.current.lookAt(camX, camY + LOOK_Y_OFFSET, 0)
     }
 
     const q    = tempQuatRef.current
@@ -250,7 +253,7 @@ function Scene({ amplitude }: { amplitude: number }) {
     const speaking = amplitudeRef.current > 0.01
     if (speaking) idleSinceRef.current = t
     let faceWeight = 0
-    cameraPullRef.current = cameraShiftRef.current = 0
+    cameraPullRef.current = cameraShiftRef.current = cameraDropRef.current = 0
 
     const gesture = gestureRef.current
     if (gesture) {
@@ -272,6 +275,7 @@ function Scene({ amplitude }: { amplitude: number }) {
         if (camera) {
           cameraPullRef.current  = faceWeight * camera.pull
           cameraShiftRef.current = faceWeight * camera.shiftX
+          cameraDropRef.current  = faceWeight * camera.dropY
         }
       }
     } else if (sixSevenRef.current && t - idleSinceRef.current >= SIX_SEVEN_IDLE_S) {
