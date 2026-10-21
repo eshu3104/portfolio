@@ -27,7 +27,7 @@ const LOOK_Y_OFFSET   = -0.02
 // (toward hands held low), so the hands stay in frame
 const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: number }> = {
   Wave:     { pull: 0.2, shiftX: 0.05, dropY: 0 },
-  SixSeven: { pull: 0.6, shiftX: 0,    dropY: 0.19 },
+  SixSeven: { pull: 0.35, shiftX: 0,   dropY: 0.12 },
 }
 // The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
 const SIX_SEVEN_IDLE_S = 67
