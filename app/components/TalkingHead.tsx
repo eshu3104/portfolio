@@ -73,9 +73,12 @@ function rotateAboutWorldAxis(bone: THREE.Object3D, axis: THREE.Vector3, angle: 
   bone.quaternion.premultiply(parent.clone().invert().multiply(turn).multiply(parent))
 }
 
-// Bones keep their rest pose; offsets are applied on top, in the parent's frame.
-function applyOffset(bone: THREE.Object3D, rest: THREE.Quaternion, offset: THREE.Euler, q: THREE.Quaternion) {
-  bone.quaternion.multiplyQuaternions(q.setFromEuler(offset), rest)
+// Bones keep their rest pose; offsets are applied on top about world axes
+// (the rig's own bone axes are arbitrary): local = parent⁻¹ · offset · parent · rest
+function applyOffset(bone: THREE.Object3D, rest: THREE.Quaternion, offset: THREE.Euler, q: THREE.Quaternion, p: THREE.Quaternion) {
+  bone.parent!.getWorldQuaternion(p)
+  q.setFromEuler(offset)
+  bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(rest)
 }
 
 // ─── Scene ────────────────────────────────────────────────────────────────────
@@ -93,6 +96,7 @@ function Scene({ amplitude }: { amplitude: number }) {
   const eyeCenterRef = useRef(new THREE.Vector3())
   const tempVecRef   = useRef(new THREE.Vector3())
   const tempQuatRef  = useRef(new THREE.Quaternion())
+  const parentQuatRef = useRef(new THREE.Quaternion())
 
   // Cached bone refs, their rest rotations, and the offsets animated on top
   const headRef     = useRef<THREE.Object3D | null>(null)
@@ -201,27 +205,28 @@ function Scene({ amplitude }: { amplitude: number }) {
     }
 
     // ── Eye tracking ──────────────────────────────────────────────────────
-    // The avatar faces +Z, so +X pitches down and +Y turns to the viewer's right: negate the mouse
+    // The avatar faces the camera (+Z): +X pitches down, +Y turns toward the viewer's right
     const targetRotX = THREE.MathUtils.clamp(-mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
-    const targetRotY = THREE.MathUtils.clamp(-mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
+    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
 
     const rest = restRef.current
     const q    = tempQuatRef.current
+    const p    = parentQuatRef.current
     const eyeOffset = eyeOffsetRef.current
     eyeOffset.x = THREE.MathUtils.lerp(eyeOffset.x, targetRotX, 0.1)
     eyeOffset.y = THREE.MathUtils.lerp(eyeOffset.y, targetRotY, 0.1)
-    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  rest.get(leftEyeRef.current)!,  eyeOffset, q)
-    if (rightEyeRef.current) applyOffset(rightEyeRef.current, rest.get(rightEyeRef.current)!, eyeOffset, q)
+    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  rest.get(leftEyeRef.current)!,  eyeOffset, q, p)
+    if (rightEyeRef.current) applyOffset(rightEyeRef.current, rest.get(rightEyeRef.current)!, eyeOffset, q, p)
 
     // ── Neck follow ───────────────────────────────────────────────────────
     if (neckRef.current) {
-      const headTargetY = THREE.MathUtils.clamp(-mouseRef.current.x * 0.15, -0.2, 0.2)
+      const headTargetY = THREE.MathUtils.clamp(mouseRef.current.x * 0.15, -0.2, 0.2)
       const headTargetX = THREE.MathUtils.clamp(-mouseRef.current.y * 0.08, -0.1, 0.1)
       const neckOffset = neckOffsetRef.current
       neckOffset.y = THREE.MathUtils.lerp(neckOffset.y, headTargetY, 0.04)
       neckOffset.x = THREE.MathUtils.lerp(neckOffset.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
       neckOffset.z = THREE.MathUtils.lerp(neckOffset.z, Math.sin(t * 0.4) * 0.02, 0.04)
-      applyOffset(neckRef.current, rest.get(neckRef.current)!, neckOffset, q)
+      applyOffset(neckRef.current, rest.get(neckRef.current)!, neckOffset, q, p)
     }
 
     // ── Lip-sync (amplitude-driven) ───────────────────────────────────────
@@ -276,7 +281,7 @@ function Scene({ amplitude }: { amplitude: number }) {
     // ── Idle sway ─────────────────────────────────────────────────────────
     if (spineRef.current) {
       spineOffsetRef.current.z = Math.sin(t * 0.3) * 0.008
-      applyOffset(spineRef.current, rest.get(spineRef.current)!, spineOffsetRef.current, q)
+      applyOffset(spineRef.current, rest.get(spineRef.current)!, spineOffsetRef.current, q, p)
     }
   })
 
