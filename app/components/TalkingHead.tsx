@@ -24,8 +24,8 @@ const CAMERA_Z        = 1.65
 const CAMERA_Y_OFFSET = 0.0
 const LOOK_Y_OFFSET   = -0.02
 // While the wave plays the camera eases back and toward the raised hand (+X), so it stays in frame
-const WAVE_PULLBACK   = 0.4
-const WAVE_SHIFT_X    = 0.07
+const WAVE_PULLBACK   = 0.2
+const WAVE_SHIFT_X    = 0.05
 
 const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
