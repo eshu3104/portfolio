@@ -24,13 +24,16 @@ const CAMERA_Z        = 1.65
 const CAMERA_Y_OFFSET = 0.0
 const LOOK_Y_OFFSET   = -0.02
 // While a gesture plays the camera eases back, sideways (toward a raised hand, +X) and down
-// (toward hands held low), so the hands stay in frame
-const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: number }> = {
-  Wave:     { pull: 0.2, shiftX: 0.05, dropY: 0 },
-  SixSeven: { pull: 0.35, shiftX: 0,   dropY: 0.12 },
+// (toward hands held low), over `ramp` seconds, so the hands stay in frame
+const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: number; ramp: number }> = {
+  Wave:     { pull: 0.2,  shiftX: 0.05, dropY: 0,    ramp: 0.45 },
+  SixSeven: { pull: 0.28, shiftX: 0,    dropY: 0.04, ramp: 0.8 },
 }
 // The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
 const SIX_SEVEN_IDLE_S = 67
+
+// Arm length relative to the GLB's, in every clip
+const ARM_SCALE = 0.65
 
 const EYE_LIMIT_X     = 0.12
 const EYE_LIMIT_Y     = 0.18
@@ -86,9 +89,9 @@ function applyOffset(bone: THREE.Object3D, offset: THREE.Euler, q: THREE.Quatern
   bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(base)
 }
 
-// Ease a gesture's face key (and camera move) in and out over its first and last FACE_RAMP_S seconds
-function faceRamp(time: number, duration: number) {
-  return THREE.MathUtils.smoothstep(time, 0, FACE_RAMP_S) * (1 - THREE.MathUtils.smoothstep(time, duration - FACE_RAMP_S, duration))
+// Ease a gesture's face key or camera move in and out over its first and last `ramp` seconds
+function easeInOut(time: number, duration: number, ramp: number) {
+  return THREE.MathUtils.smoothstep(time, 0, ramp) * (1 - THREE.MathUtils.smoothstep(time, duration - ramp, duration))
 }
 
 // ─── Scene ────────────────────────────────────────────────────────────────────
@@ -155,6 +158,11 @@ function Scene({ amplitude }: { amplitude: number }) {
       if (bone) restRef.current.set(bone, bone.quaternion.clone())
     }
 
+    // The arm segments' lengths are their bones' positions, which every clip sets
+    for (const track of clips.flatMap((c) => c.tracks)) {
+      if (/^Arm(Upper|Lower)[12]_[LR]\.position$/.test(track.name)) track.values = track.values.map((v) => v * ARM_SCALE)
+    }
+
     const restClip = clips.find((c) => c.name === "Rest")
     if (restClip) {
       const mixer = new THREE.AnimationMixer(scene)
@@ -178,6 +186,8 @@ function Scene({ amplitude }: { amplitude: number }) {
       if (o.morphTargetDictionary) meshes.push(o)
       // Unlit eyes: the texture has its own highlight, and the scene lights add mismatched moving ones
       if (o.name.startsWith("Eyeball")) o.material = new THREE.MeshBasicMaterial({ map: o.material.map })
+      // The shirt draws over skin up to ~3 mm in front of it, which bent arms push through the sleeves
+      if (o.name.startsWith("Top")) Object.assign(o.material, { polygonOffset: true, polygonOffsetUnits: -200 })
     })
     morphMeshesRef.current = meshes
     setShape(meshes, "happy", HAPPY)
@@ -276,14 +286,15 @@ function Scene({ amplitude }: { amplitude: number }) {
         gestureRef.current = null
         idleSinceRef.current = t
       } else {
-        faceWeight = faceRamp(gesture.time, clip.duration) * gestureFadeRef.current
+        faceWeight = easeInOut(gesture.time, clip.duration, FACE_RAMP_S) * gestureFadeRef.current
         setShape(morphMeshes, clip.name + "Face", faceWeight)
         gesture.setEffectiveWeight(gestureFadeRef.current)
         const camera = GESTURE_CAMERA[clip.name]
         if (camera) {
-          cameraPullRef.current  = faceWeight * camera.pull
-          cameraShiftRef.current = faceWeight * camera.shiftX
-          cameraDropRef.current  = faceWeight * camera.dropY
+          const cameraWeight = easeInOut(gesture.time, clip.duration, camera.ramp) * gestureFadeRef.current
+          cameraPullRef.current  = cameraWeight * camera.pull
+          cameraShiftRef.current = cameraWeight * camera.shiftX
+          cameraDropRef.current  = cameraWeight * camera.dropY
         }
       }
     } else if (sixSevenRef.current && t - idleSinceRef.current >= SIX_SEVEN_IDLE_S) {
