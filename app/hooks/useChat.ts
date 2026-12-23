@@ -1,5 +1,5 @@
 "use client"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useVoice } from "./useVoice"
 
 export interface Message {
@@ -25,14 +25,19 @@ export function useChat() {
   const [messages, setMessages] = useState<Message[]>([])
   const [loading, setLoading] = useState(false)
   const { voice, speaking } = useVoice()
+  const current = useRef<AbortController | null>(null)
 
   const setAnswer = (content: string) => setMessages((all) => [...all.slice(0, -1), { role: "assistant", content }])
 
   async function send(question: string) {
-    if (!question.trim() || loading) return
+    if (!question.trim()) return
+    // A new question interrupts the last answer
+    current.current?.abort()
+    const request = new AbortController()
+    current.current = request
     voice.stop()
     voice.unlock()
-    setMessages((all) => [...all, { role: "user", content: question }, { role: "assistant", content: "" }])
+    setMessages((all) => [...all.filter((m) => m.content), { role: "user", content: question }, { role: "assistant", content: "" }])
     setLoading(true)
 
     try {
@@ -40,6 +45,7 @@ export function useChat() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ question }),
+        signal: request.signal,
       })
       if (!res.ok || !res.body) return setAnswer(await res.text())
 
@@ -49,6 +55,7 @@ export function useChat() {
       let unspoken = ""
       while (true) {
         const { done, value } = await reader.read()
+        if (request.signal.aborted) return
         if (done) break
         const text = decoder.decode(value, { stream: true })
         answer += text
@@ -59,10 +66,11 @@ export function useChat() {
       }
       if (unspoken.trim()) voice.speak(unspoken.trim())
     } catch (err) {
+      if (request.signal.aborted) return
       console.error("Chat error:", err)
       setAnswer("Something went wrong. Please try again.")
     } finally {
-      setLoading(false)
+      if (current.current === request) setLoading(false)
     }
   }
 
