@@ -33,7 +33,7 @@ The rest is one page of real results from my résumé, with the full text one cl
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4 |
 | 3D | three.js |
-| AI / RAG | OpenAI (embeddings + `gpt-4o-mini` chat + `tts-1` speech), Supabase pgvector |
+| AI / RAG | OpenAI (embeddings + `gpt-6-luna` chat + `tts-1` speech), Supabase pgvector |
 | Résumé sync | Anthropic Claude (LaTeX → JSON parsing) |
 | Infra | Supabase (Postgres + vector search), Upstash Redis (rate limiting), Resend (email) |
 | Deploy | Vercel |
@@ -46,7 +46,7 @@ The rest is one page of real results from my résumé, with the full text one cl
  ┌─────────┐           │  ┌──────────────┐                            │
  │  Chat   │──question─┼─▶│ /api/chat    │─embed─▶ OpenAI             │
  │  input  │           │  │              │─search▶ Supabase pgvector  │
- │         │◀──stream──┼──│              │◀─chat── gpt-4o-mini        │
+ │         │◀──stream──┼──│              │◀─chat── gpt-6-luna         │
  └────┬────┘           │  └──────────────┘                            │
       │ sentence        │  ┌──────────────┐                            │
       └────────────────┼─▶│ /api/tts     │─speech▶ OpenAI tts-1       │

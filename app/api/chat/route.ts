@@ -77,6 +77,7 @@ export async function POST(req: NextRequest) {
     try {
         stream = await openai.chat.completions.create({
     model: CHAT_MODEL,
+    reasoning_effort: "none", // it thinks before answering by default, which delays the first word
     stream: true,
     messages: [
         { 

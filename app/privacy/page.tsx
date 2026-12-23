@@ -7,7 +7,7 @@ export const metadata: Metadata = {
     "A full and transparent account of how eshu.earth collects, processes, stores, and protects your personal data.",
 }
 
-const LAST_UPDATED = "20 October 2026"
+const LAST_UPDATED = "23 December 2026"
 const CONTACT_EMAIL = "contact@eshu.earth"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -237,7 +237,7 @@ const sections: Section[] = [
       {
         label: "OpenAI (AI responses, embeddings, and text-to-speech)",
         detail:
-          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search, (b) generate a natural language response via GPT-4o mini, and (c) convert that response to synthesised speech via OpenAI's TTS API (tts-1, voice: onyx). No audio is recorded from your device. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
+          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search, (b) generate a natural language response via GPT-6 Luna, and (c) convert that response to synthesised speech via OpenAI's TTS API (tts-1, voice: onyx). No audio is recorded from your device. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
       },
       {
         label: "Resend (transactional email)",
