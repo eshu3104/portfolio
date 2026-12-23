@@ -29,6 +29,7 @@
 % ── Custom commands ──────────────────────────────────────────────────
 
 \newcommand{\resumeSubheading}[4]{
+  \needspace{4\baselineskip}
   \vspace{5pt}
   \item[]
     \begin{tabular*}{0.99\textwidth}[t]{l@{\extracolsep{\fill}}r}
@@ -118,10 +119,10 @@
 \section{Technical Skills}
 \begin{itemize}[leftmargin=0in, label={}]
   \item {\small \textbf{Languages:} Python, Java, C, JavaScript, TypeScript, SQL, MySQL, PostgreSQL, Swift, Visual Basic, Bash}
-  \item {\small \textbf{Web \& Frameworks:} HTML/CSS, Node.js, Flask, FastAPI, React, REST APIs, WebSockets, Chrome Extensions}
-  \item {\small \textbf{AI/ML:} OpenAI API, Google Gemini API, RAG architecture, vector embeddings, semantic search, prompt engineering, NLP, scikit-learn, HistGradientBoosting, reinforcement learning}
-  \item {\small \textbf{Databases \& Cloud:} SQL Server Management Studio, Microsoft Access, Databricks, Azure DevOps, SharePoint, DataGrip, SSIS, Power Platform}
-  \item {\small \textbf{Tools \& Platforms:} Git, GitHub, PowerShell, Power Apps, Power Automate, PowerBI, ServiceNow, Figma, Draw.io, Pillow, BeautifulSoup}
+  \item {\small \textbf{Web \& Frameworks:} HTML/CSS, Node.js, Express, Flask, FastAPI, React, Tailwind CSS, Pydantic, REST APIs, Microsoft Graph API, WebSockets, Chrome Extensions}
+  \item {\small \textbf{AI/ML:} Claude API, structured output, prompt caching, OpenAI API, Google Gemini API, RAG architecture, vector embeddings, semantic search, prompt engineering, NLP, Pandas, scikit-learn, statsmodels, Streamlit, Isolation Forest, TF-IDF, KMeans, Holt-Winters, HistGradientBoosting, reinforcement learning}
+  \item {\small \textbf{Databases \& Cloud:} SQL Server Management Studio, Microsoft Access, Databricks, Unity Catalog, Delta Lake, PySpark, Azure DevOps, SharePoint, DataGrip, SSIS, Power Platform}
+  \item {\small \textbf{Tools \& Platforms:} Git, GitHub, pytest, Vitest, PowerShell, Power Apps, Power Automate, PowerBI, ServiceNow, Figma, Draw.io, Pillow, BeautifulSoup}
 \end{itemize}
 
 %──────────────────────────────────────────────────────────────────────
@@ -133,24 +134,37 @@
 
   \resumeSubheading
     {Software Engineer (Co-op)}{BCI}
-    {Sep 2026 -- Present}{Victoria, BC}
+    {Sep 2026 -- Dec 2026}{Victoria, BC}
+  \vspace{4pt}
+  \item[] {\small \textbf{Fund News AI Agent} \textit{(live in production)}: Reads quarterly reports from external fund managers, summarizes them with AI and posts a daily Teams digest to the $\sim$70-person department managing BCI's C\$36.5B infrastructure portfolio}\\[1pt]
+    {\small \textbf{Stack:} Python, Claude API, Databricks, PySpark, Delta Lake, Unity Catalog, Microsoft Graph API, Pydantic, pytest, Azure DevOps}
   \begin{itemize}
-    \resumeItem{Architect a generative AI pipeline using Python, Databricks and the Claude API that condenses \textbf{240 fund reports a year (24,000+ pages)} into 200-word Teams briefings for \textbf{30+ investment professionals} managing a \textbf{C\$36.5B portfolio}}
-    \resumeItem{Free up an estimated \textbf{240 hours of manual review a year} for the Infrastructure \& Renewable Resources team at about \textbf{\$20 a year in model costs}, delivering each new report's returns, exits and risks within \textbf{1 business day}}
-    \resumeItem{Eliminate redundant LLM spend using content hashing and prompt caching, so unchanged, moved and duplicate reports trigger \textbf{0 model calls}, keeping cost under \textbf{\$0.10 per report}}
-    \resumeItem{Enforce release quality using Azure DevOps CI/CD that gates every change on \textbf{578 passing pytest tests}, strict type checking and dependency scans, so one bad report never stops the run}
-    \resumeItem{Secure confidential investment data using least-privilege, read-only SharePoint access, Databricks Secrets and in-memory file handling, so fund reports are never written to disk}
-    \resumeItem{Design the IRR Reference Data Manager, a single source of truth on Databricks for the Excel files and SharePoint lists scattered across operations and business teams, building its MVP with a React frontend and FastAPI backend}
-    \resumeItem{Plan on-behalf-of (OBO) user authentication for the Databricks app so teams can share reference files directly through it under their own permissions}
+    \resumeItem{\textbf{Built an incremental ingestion pipeline} using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to \textbf{$\sim$70 staff} by the next business day}
+    \resumeItem{\textbf{Automated financial document analysis} using the Claude API with schema-enforced structured output, condensing \textbf{$\sim$100,000-token reports} into 250-word briefings in \textbf{about 30 seconds}}
+    \resumeItem{\textbf{Ensured data integrity} using idempotent Delta Lake MERGE upserts keyed on SHA-256 content hashes, so retries never duplicate records, with \textbf{0 failed production runs} since launch}
+    \resumeItem{\textbf{Improved AI reliability} by separating probabilistic summaries from deterministic validation, matching reports from \textbf{27 funds} to the correct fund and quarter with \textbf{100\% of stored records resolved}}
+    \resumeItem{\textbf{Reduced AI costs to \$0.21 per report, 96\% under the monthly budget,} using prompt caching, deduplication and per-record tracking of tokens, cost, model and prompt version}
+    \resumeItem{\textbf{Engineered a modular, testable codebase} using dependency injection, pure functions and single-responsibility modules, enabling \textbf{915 passing tests} and \textbf{7 releases in 3 months}}
+    \resumeItem{\textbf{Protected confidential investment data} using least-privilege access, data minimization and cascading deletes, keeping report files off disk and removing summaries when their source is deleted}
   \end{itemize}
+  \vspace{4pt}
+  \item[] {\small \textbf{Reference Data Manager} \textit{(in development)}: Self-service web app that lets business users maintain the lookup data behind BCI's reports and AI tools, replacing scattered Excel files, SharePoint lists and hand-edited SQL}\\[1pt]
+    {\small \textbf{Stack:} React, TypeScript, FastAPI, Python, Databricks Apps, Delta Lake, Unity Catalog, Azure DevOps}
+  \begin{itemize}
+    \resumeItem{\textbf{Designed a single source of truth} using data governance and explicit schema principles, replacing \textbf{several conflicting, manually maintained reference datasets} with one reusable platform that business teams can extend to new datasets without engineering help}
+    \resumeItem{\textbf{Architected the backend} using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching \textbf{98\% test coverage} without a live database}
+    \resumeItem{\textbf{Developed atomic data-quality checks} using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and \textbf{every error is reported at once}}
+    \resumeItem{\textbf{Implemented end-to-end data lineage} using an append-only audit log, dataset versioning and optimistic concurrency control, recording who changed each row, when, and its before and after values}
+    \resumeItem{\textbf{Streamlined deployments} using infrastructure as code and build-once, deploy-many CI/CD, going from merged code to a running dev app in \textbf{about 9 minutes} with \textbf{0 manual steps}}
+  \end{itemize}
+
   \resumeSubheading
-    {RBC Borealis Let's Solve It}{Spring 2026 Cohort}
+    {Machine Learning Mentee}{RBC Borealis -- Let's Solve It}
     {Mar 2026 -- May 2026}{Victoria, BC}
   \begin{itemize}
-    \resumeItem{Conducted exploratory data analysis on \textbf{1,500+ longitudinal youth health engagement records} spanning 3+ years in a team of 4 mentees alongside 2 senior AI researchers, surfacing disengagement signals across \textbf{20+ behavioural features} using Python, Pandas, and NumPy}
-    \resumeItem{Reduced high-dimensional engagement data to 2D embeddings by implementing UMAP clustering in Python and scikit-learn, isolating \textbf{4+ distinct user cohorts} to inform downstream model design}
-    \resumeItem{Engineered an ML pipeline to flag at-risk youth navigating chronic illness by training PyTorch models on 3+ years of longitudinal engagement data, enabling earlier clinical intervention}
-    \resumeItem{Designed an analytics dashboard serving \textbf{4+ clinical and program teams} by visualizing retention curves, engagement trends, and disengagement risk flags using Python, Matplotlib, and GA4}
+    \resumeItem{Built the ML layer of a Streamlit analytics dashboard for a social media platform, turning \textbf{1,048 days} of GA4 traffic (\textbf{36,998 new users}) into a re-runnable model pipeline across \textbf{16 report sections}, with 2 senior AI researchers (Pandas, scikit-learn, Streamlit)}
+    \resumeItem{Trained an \textbf{Isolation Forest} (\textbf{300 trees}, \textbf{0.03} contamination) on an \textbf{8-feature} daily frame of engagement and traffic signals, shipping an automated flag that surfaces surge days in the dashboard (scikit-learn)}
+    \resumeItem{Clustered \textbf{2,081} page titles via TF-IDF + KMeans (silhouette-selected \textit{k}) and modeled retention with \textbf{3-parameter scipy} decay fits plus \textbf{Holt-Winters} forecasts across \textbf{4} channels, wired into the dashboard as reusable modules (scikit-learn, statsmodels)}
   \end{itemize}
   \resumeSubheading
     {Clinical Application Analyst (Co-op)}{Island Health}
@@ -158,7 +172,7 @@
   \begin{itemize}
     \resumeItem{Built multi-screen Clinical Governance Membership Management System in Power Apps, replacing manual spreadsheets and centralizing committee membership management for \textbf{5,000+ members} across BC's healthcare system, with automated permission workflows, real-time roster edits, integrated PDF reports, and audit-ready compliance features}
     \resumeItem{Designed and implemented automated data pipelines querying \textbf{10,000+ patient records} via SQL Server Management Studio, reducing manual data-entry time by \textbf{80\%} and improving accuracy across clinical applications}
-    \resumeItem{Migrated legacy mental health housing system from MS Access to SQL Server, developing data-loading scripts and correcting fiscal logic to support \textbf{2,000+ annual residential applications}}
+    \resumeItem{Migrated legacy mental health housing system from MS Access to SQL Server, designing the schema, developing data-loading scripts and correcting fiscal logic to support \textbf{2,000+ annual residential applications}}
     \resumeItem{Authored PowerShell automation scripts and SSIS pipelines for data migration and system maintenance, saving \textbf{10+ hours per week} for the Custom Application Management team}
     \resumeItem{Delivered 3 major production deployments via Azure DevOps and ServiceNow with \textbf{zero critical incidents} through end-to-end QA and comprehensive pre-release testing}
     \resumeItem{Enhanced MAMDA Virtual Care Account System by resolving user-syncing, deactivation, and account-visibility bugs, and extending backend logic for new account types to improve data accuracy across virtual care platforms}
@@ -175,12 +189,20 @@
   \end{itemize}
 
   \resumeSubheading
-    {Community Leader}{University of Victoria, Residence Services}
-    {Aug 2023 -- Present}{Victoria, BC}
+    {Senior Community Leader}{University of Victoria, Residence Services}
+    {Aug 2026 -- Present}{Victoria, BC}
   \begin{itemize}
-    \resumeItem{Serve as primary peer-support contact for \textbf{200+ residents per term}, facilitating academic and social transition through \textbf{13+ solo/team programs per semester} across multiple terms}
+    \resumeItem{Supervise a team of \textbf{12 Community Leaders} through team meetings, one-on-ones and performance reviews, while managing the neighbourhood budget and shift schedule}
+    \resumeItem{Conduct evening rounds and educational conversations with residents to uphold community standards and connect them with support}
+  \end{itemize}
+
+  \resumeSubheading
+    {Community Leader}{University of Victoria, Residence Services}
+    {Aug 2023 -- Jul 2026}{Victoria, BC}
+  \begin{itemize}
+    \resumeItem{Served as primary peer-support contact for \textbf{200+ residents per term}, facilitating academic and social transition through \textbf{13+ solo/team programs per semester} across multiple terms}
     \resumeItem{Managed all critical incidents, crisis response, and conflict resolution as first point of contact across in-night duty rotations, maintaining a \textbf{100\% incident resolution rate} while ensuring resident safety and wellbeing}
-    \resumeItem{Provide one-on-one support with referrals to counselling, health, and academic services; collaborate with Neighbourhood Manager on community development programming}
+    \resumeItem{Provided one-on-one support with referrals to counselling, health, and academic services; collaborated with Neighbourhood Manager on community development programming}
   \end{itemize}
 
 
@@ -264,8 +286,13 @@
     {BCI App Store}
     {BCI Invent Hackathon 2026 \enspace Best User Experience}
     {Oct 2026}
+  \item[] {\small Internal portal where employees can find, launch and request access to every app, report and dashboard, replacing 3 disconnected sources}\\[1pt]
+    {\small \textbf{Stack:} React, TypeScript, Node.js, Express, Tailwind CSS, Databricks SQL, Delta Lake, Claude, Vitest}
   \begin{itemize}
-    \resumeItem{Built the BCI App Store full stack as one of \textbf{3 builders} on a \textbf{5-person team} with \textbf{2 planners}, winning Best User Experience for a one-stop shop of BCI reports, internal apps, Claude skills and plugins}
+    \resumeItem{\textbf{Won Best User Experience among 17 teams} by porting a Flask prototype to a full-stack React and Node.js product in \textbf{$\sim$2.5 days}, authoring \textbf{52\% of commits} on a 5-person team}
+    \resumeItem{\textbf{Built a grounded AI search assistant} using Claude, prompt-injection safeguards and server-verified citations, searching \textbf{480+ catalogue items} while blocking results that don't exist}
+    \resumeItem{\textbf{Enabled fast, warehouse-free testing} using the repository pattern with interchangeable live and in-memory data layers, supporting \textbf{$\sim$40 API endpoints} and \textbf{360 passing tests}}
+    \resumeItem{\textbf{Consolidated 480+ apps, reports and platforms} into one searchable catalogue using PowerShell and SQL MERGE pipelines to load and clean the data}
   \end{itemize}
 
   \resumeProjectHeading
@@ -286,8 +313,8 @@
     {Jan 2026}
     {https://www.precheckai.tech}
   \begin{itemize}
-    \resumeItem{Architected a \textbf{4-stage ML validation pipeline} (Gemini Vision OCR, RAG policy audit, HistGradientBoosting risk scoring, remediation dashboard) to cross-reference clinical documents against BC insurance policies and predict claim-denial probability, built among \textbf{600+ participants} in 24 hours}
-    \resumeItem{Built using React, TypeScript, Vite, FastAPI, Gemini API, and scikit-learn; delivered actionable fix instructions with citation-level policy references to reduce preventable claim denials}
+    \resumeItem{Co-led a \textbf{4-person team} building an AI claim-denial checker in \textbf{24 hours}, planning the \textbf{4-stage architecture} (Gemini Vision OCR, RAG policy audit, ML risk scoring, remediation dashboard), running sprint standups and leading the pitch to a finalist finish among \textbf{600+ participants}}
+    \resumeItem{Pair-programmed the React and TypeScript frontend, presenting fix instructions with policy citations to help clinics reduce preventable claim denials}
   \end{itemize}
 
   \resumeProjectHeading
@@ -300,14 +327,15 @@
     \resumeItem{Implemented GPT-4o-mini document summarization, reducing literature review time by \textbf{60\%}; designed context-aware query interface with follow-up question logic for 3 distinct user personas}
   \end{itemize}
 
-  \resumeProjectHeading
-    {Votify}{github.com/eshu3104/uvec-hackathon-2025}
-    {UVEC Hackathon 2025}
-    {Oct 2025}
-    {https://github.com/eshu3104/uvec-hackathon-2025}
-  \begin{itemize}
-    \resumeItem{Built full-stack crowd-powered Spotify voting app in \textbf{under 7 hours} using React, Flask, Spotify Web API, and WebSockets; Kahoot-style lobby system, live voting between AI-recommended tracks, and auto-queuing logic}
-  \end{itemize}
+% Votify removed: git history shows a teammate wrote the code
+%   \resumeProjectHeading
+%     {Votify}{github.com/eshu3104/uvec-hackathon-2025}
+%     {UVEC Hackathon 2025}
+%     {Oct 2025}
+%     {https://github.com/eshu3104/uvec-hackathon-2025}
+%   \begin{itemize}
+%     \resumeItem{Built full-stack crowd-powered Spotify voting app in \textbf{under 7 hours} using React, Flask, Spotify Web API, and WebSockets; Kahoot-style lobby system, live voting between AI-recommended tracks, and auto-queuing logic}
+%   \end{itemize}
 
   \resumeProjectHeadingNoLink
     {GrantFinder}
@@ -379,6 +407,7 @@
 %──────────────────────────────────────────────────────────────────────
 
 
+\needspace{8\baselineskip}
 \section{Personal Projects}
 \begin{itemize}[leftmargin=0in, label={}]
 
@@ -443,6 +472,7 @@
 %──────────────────────────────────────────────────────────────────────
 % VOLUNTEER & COMMUNITY
 %──────────────────────────────────────────────────────────────────────
+\needspace{8\baselineskip}
 \section{Volunteer \& Community}
 \begin{itemize}[leftmargin=0in, label={}]
 
