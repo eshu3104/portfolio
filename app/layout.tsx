@@ -1,10 +1,15 @@
 import type { Metadata } from "next";
-import Navbar from "./components/Navbar";
+import { Doto, Host_Grotesk } from "next/font/google";
+import Nav from "./components/Nav";
+import { site } from "./lib/content";
 import "./globals.css";
 
+const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host" });
+const doto = Doto({ subsets: ["latin"], weight: "900", variable: "--font-doto", preload: false });
+
 export const metadata: Metadata = {
-  title: "Eshupriye Belgotra",
-  description: "Portfolio",
+  title: "Eshu Belgotra, data and AI developer",
+  description: `${site.headline} ${site.intro}`,
 };
 
 export default function RootLayout({
@@ -13,7 +18,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${host.variable} ${doto.variable} dark`} suppressHydrationWarning>
       <head>
         {/* Apply theme before first paint to avoid a flash. Defaults to dark. */}
         <script
@@ -22,8 +27,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-white text-gray-900 dark:bg-gray-950 dark:text-gray-100 transition-colors">
-        <Navbar />
+      <body className="font-sans">
+        <Nav />
         {children}
       </body>
     </html>
