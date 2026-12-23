@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import Anthropic from "@anthropic-ai/sdk";
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
+import { resume } from "../app/lib/content";
 import { RESUME_MODEL } from "../app/lib/models";
 import type { ResumeData } from "../app/lib/types";
 
@@ -81,7 +82,7 @@ const GROUPS: (keyof typeof sections)[][] = [
   ["skills", "volunteering", "awards", "certifications", "languages", "otherSections"],
 ];
 
-async function parseWithClaude(latexSource: string): Promise<ResumeData> {
+async function parseWithClaude(latexSource: string, current: ResumeData): Promise<ResumeData> {
   console.log(`   Sending to Claude in ${GROUPS.length} parts...`);
 
   const parts = await Promise.all(GROUPS.map(async (keys) => {
@@ -104,10 +105,17 @@ Rules:
 - id fields: kebab-case slugs, e.g. "exp-rbc", "proj-foodbridge"
 - technical field on experience: true if the role is technical, false otherwise
 - Use null for any field the resume doesn't mention.
-- highlights: the text under an entry in order, word for word, without the LaTeX. An unbulleted intro line, such as "Name (status): what it is", is its own highlight before its bullets
-- tags: include every tool on an entry's "Stack:" line. Don't repeat that line in highlights
+- Each \\resumeSubheading or project heading is exactly one entry in the section it appears in. Named projects under a job are part of that job, not entries of their own
+- contact links are full URLs starting with https://
+- highlights: the text under an entry in order, word for word, without the LaTeX. An unbulleted intro line, such as "Name (status): what it is", is its own highlight before its bullets. For a project, that line is the description instead
+- tags: an entry's tools and topics, including every tool on its "Stack:" lines. Don't repeat those lines in highlights
 - skills: one entry per skill category, using the resume's own category names
 - otherSections: resume sections whose content doesn't belong in any of: name, contact, education, experience, research, projects, skills, volunteering, awards, certifications, languages. Don't repeat content placed elsewhere. Empty array if none.
+
+CURRENT JSON is the result for an earlier version of the resume. Start from it so that ids, names, tags and wording stay the same. Add what it lacks, correct what no longer matches the resume or breaks a rule, and remove what the resume no longer has.
+
+CURRENT JSON:
+${JSON.stringify(Object.fromEntries(keys.map((k) => [k, current[k]])))}
 
 LATEX SOURCE:
 ${latexSource}
@@ -151,7 +159,7 @@ async function main() {
   console.log(`    ${latexSource.length} characters`);
 
   console.log("\n🤖  Parsing with Claude...");
-  const parsed = await parseWithClaude(latexSource);
+  const parsed = await parseWithClaude(latexSource, resume);
 
   // "::warning::" also shows on the GitHub run's summary page
   const missing = missingNumbers(latexSource, parsed);
