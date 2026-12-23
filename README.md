@@ -91,34 +91,30 @@ RESEND_API_KEY=
 
 ## Updating résumé content
 
-Content for both the visible site **and** the robot's knowledge comes from one place: `app/data/resume.tex`.
+Edit `app/data/resume.tex` on `main`, then run the **Update résumé** GitHub Action ([`sync-resume.yml`](.github/workflows/sync-resume.yml)) by hand. It never changes the live site by itself:
 
-```bash
-npm run sync-resume   # loads .env.local
-```
+1. Claude reads the résumé into `app/data/experiences.json`, starting from the current file so unchanged entries stay the same. Numbers that were lost or left over show as warnings on the run's page.
+2. Claude redrafts the short copy in `app/data/site.json`, but only for entries that changed.
+3. Both files go to the `resume-update` branch, and the run's page links to a new pull request. Running the action again replaces that branch, including edits made there.
+4. Merging the pull request deploys the site. The **Update chatbot** action ([`update-chatbot.yml`](.github/workflows/update-chatbot.yml)) then loads the same data into Supabase for the chat.
 
-This single command:
+To do the same on your machine, run `npm run sync-resume` and commit the two files. `npm run update-chatbot` changes the live chatbot.
 
-1. Reads `app/data/resume.tex`.
-2. Uses Claude to parse it into structured JSON.
-3. Writes `app/data/experiences.json` (rendered by the page).
-4. Chunks + embeds the content and upserts it into Supabase (powers the chat).
-
-Because both the visible content **and** the robot's knowledge derive from this one file, the résumé details on the page and the chatbot's answers stay in sync. The short site copy below is the exception.
+GitHub secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
 
 ### Site copy
 
-The short summaries and number rows live in `app/data/site.json`, edited by hand. Each block names the résumé entries it covers in `match`. An entry with no copy still appears, using its résumé text. A test fails if a number in the copy isn't in `resume.tex`.
+The short summaries and number rows live in `app/data/site.json`. Each block names the résumé entries it covers in `match`. You can edit the wording by hand: it stays until that entry changes in the résumé. The intro and suggested questions can change whenever a job does. The headline never changes.
 
-### Continuous deployment of résumé data
+| In the résumé | In the copy |
+|---|---|
+| Changed entry | Redrafted from the current wording |
+| New job | New block under work, or under leadership if it isn't technical |
+| New project | New small card. Move its block from `moreProjects` to `projects` to feature it |
+| Removed entry | Copy removed |
+| Renamed entry | Kept if the new name still contains `match`. Otherwise it counts as removed and new, so update `match` when you rename a featured project |
 
-The same pipeline runs in CI as the **Sync Resume to RAG** GitHub Action ([`.github/workflows/sync-resume.yml`](.github/workflows/sync-resume.yml)), so a résumé update can ship without touching a local machine:
-
-- **Trigger:** `workflow_dispatch` (manual, one-click from the Actions tab) — chosen over push/schedule so embeddings are only regenerated (and OpenAI/Anthropic credits spent) deliberately.
-- **Steps:** checkout → install → run `sync-resume.ts` → commit the regenerated `app/data/experiences.json` back to the repo.
-- **Secrets** (configured in repo settings, never committed): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`.
-
-Pushing the committed JSON then triggers a Vercel redeploy, so the live site and the RAG index update from a single button press.
+An entry with no copy still appears, using its résumé text. A test fails if a number in the copy isn't in `resume.tex`.
 
 ## Scripts
 
@@ -129,7 +125,8 @@ Pushing the committed JSON then triggers a Vercel redeploy, so the live site and
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the tests (build first, so the page content is checked too) |
-| `npm run sync-resume` | Regenerate résumé JSON + embeddings from LaTeX |
+| `npm run sync-resume` | Update the résumé data and site copy from LaTeX |
+| `npm run update-chatbot` | Load the résumé data into the live chatbot |
 
 Pull requests run the type check, lint, build and tests ([`ci.yml`](.github/workflows/ci.yml)).
 
@@ -144,7 +141,7 @@ app/
 ├── hooks/             # chat, voice and theme logic
 ├── data/              # resume.tex (source), experiences.json (generated), site.json (copy)
 └── lib/               # types, content matching, AI model names
-scripts/               # sync-resume.ts
+scripts/               # résumé sync, chatbot update
 tests/
 ```
 
