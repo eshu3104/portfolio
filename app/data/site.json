@@ -101,13 +101,41 @@
     }
   ],
   "moreProjects": [
-    { "match": ["Portfolio Site"], "name": "This website", "lead": "Ask the robot a question and it searches my résumé, writes an answer and says it out loud." },
-    { "match": ["FoodBridge"], "name": "FoodBridge", "lead": "People's Choice winner. Connects surplus food from businesses to shelters, built in 24 hours." },
-    { "match": ["SkyNet"], "name": "SkyNet Space Biology", "lead": "Search by meaning across 608 NASA publications, with answers shaped for 3 kinds of reader." },
-    { "match": ["DeepRacer"], "name": "AWS DeepRacer", "lead": "Placed 5th out of 100 in a physical race with a self-driving car I trained." },
-    { "match": ["Health & Safety"], "name": "Health & Safety Checker", "lead": "Chrome extension that flags risky products on Amazon, eBay and Walmart. Built in 4 hours, 5th place." },
-    { "match": ["FairFind"], "name": "FairFind", "lead": "Shopping interface designed around fairness. Everyone in user testing finished every task." },
-    { "match": ["Residence Maintenance"], "name": "UVic Maintenance Portal", "lead": "Led a 6-person team designing one repair-request portal for 2,000+ students." }
+    {
+      "match": ["Portfolio Site"],
+      "name": "This website",
+      "lead": "Ask the robot a question and it searches my résumé, writes an answer and says it out loud."
+    },
+    {
+      "match": ["FoodBridge"],
+      "name": "FoodBridge",
+      "lead": "People's Choice winner. Connects surplus food from businesses to shelters, built in 24 hours."
+    },
+    {
+      "match": ["SkyNet"],
+      "name": "SkyNet Space Biology",
+      "lead": "Search by meaning across 608 NASA publications, with answers shaped for 3 kinds of reader."
+    },
+    {
+      "match": ["DeepRacer"],
+      "name": "AWS DeepRacer",
+      "lead": "Placed 5th out of 100 in a physical race with a self-driving car I trained."
+    },
+    {
+      "match": ["Health & Safety"],
+      "name": "Health & Safety Checker",
+      "lead": "Chrome extension that flags risky products on Amazon, eBay and Walmart. Built in 4 hours, 5th place."
+    },
+    {
+      "match": ["FairFind"],
+      "name": "FairFind",
+      "lead": "Shopping interface designed around fairness. Everyone in user testing finished every task."
+    },
+    {
+      "match": ["Residence Maintenance"],
+      "name": "UVic Maintenance Portal",
+      "lead": "Led a 6-person team designing one repair-request portal for 2,000+ students."
+    }
   ],
   "leadership": [
     {

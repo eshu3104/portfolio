@@ -1,4 +1,4 @@
-name: Sync Resume to RAG
+name: Update résumé
 
 on:
   workflow_dispatch:
@@ -21,14 +21,16 @@ jobs:
       - run: npx tsx scripts/sync-resume.ts
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
-      - name: Commit updated experiences.json
+      - name: Save the draft to the resume-update branch
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add app/data/experiences.json
-          git diff --staged --quiet || git commit -m "chore: sync experiences.json"
-          git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/eshu3104/portfolio.git
+          git add app/data/experiences.json app/data/site.json
+          if git diff --staged --quiet; then
+            echo "Nothing changed." >> "$GITHUB_STEP_SUMMARY"
+            exit
+          fi
+          git commit -m "chore: sync résumé data and site copy"
+          git push --force origin HEAD:resume-update
+          echo "[Open pull request](https://github.com/$GITHUB_REPOSITORY/compare/main...resume-update?expand=1)" >> "$GITHUB_STEP_SUMMARY"
