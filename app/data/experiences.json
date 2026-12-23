@@ -41,7 +41,7 @@
   ],
   "research": [
     {
-      "id": "res-solids-lab",
+      "id": "research-solids-lab",
       "title": "Research Volunteer",
       "subtitle": "SOLIDS Lab, University of Victoria",
       "date": "Jan 2026 -- Present",
@@ -50,7 +50,7 @@
       "description": "Contributing to a team of undergraduate and graduate researchers under Dr. Navneet Popli, developing project proposals in autonomous systems domains including MASS (Maritime Autonomous Surface Ships) and CAVS (Connected and Autonomous Vehicle Systems)."
     },
     {
-      "id": "res-segal-lab",
+      "id": "research-segal-lab",
       "title": "Research Volunteer",
       "subtitle": "SEGAL Lab, University of Victoria",
       "date": "Oct 2024 -- Dec 2024",
@@ -84,14 +84,14 @@
         "FastAPI"
       ],
       "highlights": [
-        "Built an incremental ingestion pipeline using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to ~70 staff by the next business day",
+        "Built an incremental ingestion pipeline for the Fund News AI Agent using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to ~70 staff by the next business day",
         "Automated financial document analysis using the Claude API with schema-enforced structured output, condensing ~100,000-token reports into 250-word briefings in about 30 seconds",
         "Ensured data integrity using idempotent Delta Lake MERGE upserts keyed on SHA-256 content hashes, so retries never duplicate records, with 0 failed production runs since launch",
         "Improved AI reliability by separating probabilistic summaries from deterministic validation, matching reports from 27 funds to the correct fund and quarter with 100% of stored records resolved",
         "Reduced AI costs to $0.21 per report, 96% under the monthly budget, using prompt caching, deduplication and per-record tracking of tokens, cost, model and prompt version",
         "Engineered a modular, testable codebase using dependency injection, pure functions and single-responsibility modules, enabling 915 passing tests and 7 releases in 3 months",
         "Protected confidential investment data using least-privilege access, data minimization and cascading deletes, keeping report files off disk and removing summaries when their source is deleted",
-        "Designed a single source of truth using data governance and explicit schema principles, replacing several conflicting, manually maintained reference datasets with one reusable platform",
+        "Designed the Reference Data Manager (in development) as a single source of truth using data governance and explicit schema principles, replacing several conflicting, manually maintained reference datasets with one reusable platform that business teams can extend to new datasets without engineering help",
         "Architected the backend using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching 98% test coverage without a live database",
         "Developed atomic data-quality checks using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and every error is reported at once",
         "Implemented end-to-end data lineage using an append-only audit log, dataset versioning and optimistic concurrency control, recording who changed each row, when, and its before and after values"
@@ -113,8 +113,8 @@
         "Isolation Forest",
         "TF-IDF",
         "KMeans",
-        "statsmodels",
-        "Holt-Winters"
+        "Holt-Winters",
+        "statsmodels"
       ],
       "highlights": [
         "Built the ML layer of a Streamlit analytics dashboard for a social media platform, turning 1,048 days of GA4 traffic (36,998 new users) into a re-runnable model pipeline across 16 report sections, with 2 senior AI researchers",
@@ -132,22 +132,22 @@
       "type": "Co-op",
       "tags": [
         "Power Apps",
-        "SQL Server",
+        "SQL Server Management Studio",
         "PowerShell",
         "SSIS",
         "Azure DevOps",
         "ServiceNow",
         "SharePoint",
-        "Visual Basic",
-        "MS Access"
+        "Microsoft Access",
+        "SQL Server"
       ],
       "highlights": [
-        "Built multi-screen Clinical Governance Membership Management System in Power Apps, replacing manual spreadsheets and centralizing committee membership management for 5,000+ members across BC's healthcare system",
+        "Built multi-screen Clinical Governance Membership Management System in Power Apps, replacing manual spreadsheets and centralizing committee membership management for 5,000+ members across BC's healthcare system, with automated permission workflows, real-time roster edits, integrated PDF reports, and audit-ready compliance features",
         "Designed and implemented automated data pipelines querying 10,000+ patient records via SQL Server Management Studio, reducing manual data-entry time by 80% and improving accuracy across clinical applications",
         "Migrated legacy mental health housing system from MS Access to SQL Server, designing the schema, developing data-loading scripts and correcting fiscal logic to support 2,000+ annual residential applications",
         "Authored PowerShell automation scripts and SSIS pipelines for data migration and system maintenance, saving 10+ hours per week for the Custom Application Management team",
         "Delivered 3 major production deployments via Azure DevOps and ServiceNow with zero critical incidents through end-to-end QA and comprehensive pre-release testing",
-        "Enhanced MAMDA Virtual Care Account System by resolving user-syncing, deactivation, and account-visibility bugs, and extending backend logic for new account types",
+        "Enhanced MAMDA Virtual Care Account System by resolving user-syncing, deactivation, and account-visibility bugs, and extending backend logic for new account types to improve data accuracy across virtual care platforms",
         "Rebuilt mission-critical Device Services Tracker form using Plumsail/SharePoint, replacing unsupported legacy tooling with a standardized, accessible, and maintainable interface",
         "Developed Solution Registry & Support Metadata Integration system capturing lifecycle metadata for internally built apps, enabling real-time status surfacing inside Power Apps and CMDB sync via SSIS pipelines"
       ]
@@ -163,7 +163,7 @@
       "tags": [
         "Technical Communication",
         "Feedback",
-        "Education"
+        "Career Development"
       ],
       "highlights": [
         "Evaluated 360+ professional documents (resumes, cover letters, portfolios) for 184 students across ENGR 130, ECS IPP, and ECS IPP Grad courses, delivering actionable, individualized feedback to improve career readiness",
@@ -181,10 +181,10 @@
       "tags": [
         "Leadership",
         "Team Management",
-        "Community Development"
+        "Budget Management"
       ],
       "highlights": [
-        "Supervise a team of 12 Community Leaders through team meetings, one-on-ones and performance reviews, while managing the neighbourhood budget and shift schedule",
+        "Supervise a team of 12 Community Leaders through team meetings, one-on-ones and performance reviews, while managing shift schedules and allocating a $2,000+ budget across programming, harm reduction and other accounts",
         "Conduct evening rounds and educational conversations with residents to uphold community standards and connect them with support"
       ]
     },
@@ -235,7 +235,7 @@
       "tags": [
         "Data Visualization",
         "Research",
-        "Presentation Design"
+        "Investor Relations"
       ],
       "highlights": [
         "Developed a 25+ slide investor pitch deck with data visualizations through in-depth research and analysis, enabling the ALC foundation to communicate impact to prospective investors under a tight deadline"
@@ -277,7 +277,7 @@
   ],
   "projects": [
     {
-      "id": "proj-open-source-pontoon",
+      "id": "proj-mozilla-pontoon",
       "title": "Open Source -- Mozilla Pontoon",
       "event": null,
       "award": null,
@@ -291,7 +291,7 @@
         "pytest"
       ],
       "team": null,
-      "description": "Contributions to Mozilla's Firefox localization platform (github.com/mozilla/pontoon), a ~120K-LOC production codebase with 1.7k stars.",
+      "description": "Contributions to Mozilla's Firefox localization platform (~120K-LOC, 1.7k stars).",
       "highlights": [
         "Repaired a UI regression (issue #4239) by systematically isolating the root cause, shipping a merged, maintainer-reviewed CSS fix (PR #4289) restoring header rendering across all dashboard pages",
         "Fixed a REST API bug (issue #4182) where renamed projects and locales returned 404s by implementing slug and locale-code history fallbacks across 3 Django REST Framework endpoints, restoring 302-redirect parity with the web UI, passing 30/30 endpoint tests"
@@ -380,11 +380,12 @@
       "tags": [
         "Python",
         "Flask",
-        "OpenAI embeddings",
-        "GPT-4o-mini"
+        "OpenAI",
+        "RAG",
+        "vector embeddings"
       ],
       "team": null,
-      "description": "AI semantic search platform processing 608 NASA publications (11,460 semantic chunks) delivering role-based research insights.",
+      "description": "AI semantic search platform processing 608 NASA publications using OpenAI embeddings, delivering role-based research insights.",
       "highlights": [
         "Built AI semantic search platform processing 608 NASA publications (11,460 semantic chunks) using OpenAI embeddings and Python/Flask, delivering role-based research insights for scientists, educators, and funding managers",
         "Implemented GPT-4o-mini document summarization, reducing literature review time by 60%; designed context-aware query interface with follow-up question logic for 3 distinct user personas"
@@ -400,7 +401,8 @@
       "type": "hackathon",
       "tags": [
         "AI",
-        "grant discovery"
+        "grant discovery",
+        "system architecture"
       ],
       "team": null,
       "description": "AI-powered grant discovery platform enabling personalized grant matching and draft proposal generation for non-profit organizations.",
@@ -417,11 +419,12 @@
       "url": "https://youtu.be/dwB9p5dZw_Q",
       "type": "hackathon",
       "tags": [
-        "Chrome Extension",
-        "REST APIs"
+        "Chrome Extensions",
+        "REST APIs",
+        "JavaScript"
       ],
       "team": null,
-      "description": "A Chrome extension integrating 6+ authoritative health/safety databases via REST APIs to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings.",
+      "description": "A Chrome extension integrating 6+ authoritative health/safety databases to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings, built in 4 hours.",
       "highlights": [
         "Built a Chrome extension in 4 hours integrating 6+ authoritative health/safety databases via REST APIs to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings"
       ]
@@ -435,11 +438,12 @@
       "url": "https://github.com/eshu3104/AWSDeepracer",
       "type": "hackathon",
       "tags": [
-        "Reinforcement Learning",
-        "Python"
+        "Python",
+        "reinforcement learning",
+        "AWS DeepRacer"
       ],
       "team": null,
-      "description": "Engineered a reward function for an RL racing model analyzing speed, steering, and track positioning.",
+      "description": "Engineered a reward function for an RL racing model, achieving 5th place out of 100 competitors in a physical race.",
       "highlights": [
         "Engineered a reward function for an RL racing model analyzing speed, steering, and track positioning through 200+ training iterations; achieved 5th place out of 100 competitors in a physical race",
         "Attained a race time of 9.729 seconds on the re:Invent 2018 track, finishing within 2 seconds of the world record"
@@ -458,7 +462,8 @@
         "CSS",
         "JavaScript",
         "Figma",
-        "HCI"
+        "HCI",
+        "usability testing"
       ],
       "team": null,
       "description": "Full HCI research-to-prototype pipeline for a fairness-focused product discovery interface.",
@@ -468,7 +473,7 @@
       ]
     },
     {
-      "id": "proj-uvic-residence-portal",
+      "id": "proj-uvic-residence-maintenance-portal",
       "title": "UVic Residence Maintenance Portal Redesign",
       "event": "CSC 375: Systems Analysis",
       "award": null,
@@ -479,10 +484,10 @@
         "Figma",
         "UML",
         "BPMN",
-        "Systems Analysis"
+        "systems analysis"
       ],
       "team": null,
-      "description": "Unified web-based maintenance portal design for 2,000+ residence students, replacing the fragmented StarRez system.",
+      "description": "Designed a unified web-based maintenance portal for 2,000+ residence students, replacing the fragmented StarRez system.",
       "highlights": [
         "Led a 6-person consulting team (G20 Software Solutions) to design a unified web-based maintenance portal for 2,000+ residence students, replacing the fragmented StarRez system to improve request tracking and communication transparency",
         "Delivered full UML domain model, BPMN process models, functional/non-functional requirements, use cases, and Figma prototypes across 3 user roles (residents, staff, contractors), designed for WCAG 2.2 compliance and StarRez integration"
@@ -503,7 +508,7 @@
         "Bash"
       ],
       "team": null,
-      "description": "Four software projects developed in C, Python, Regex, and Bash across the fall term.",
+      "description": "Four software projects developed across the fall term in C, Python, Regex, and Bash.",
       "highlights": [
         "Developed 4 software projects in C, Python, Regex, and Bash across the fall term"
       ]
@@ -524,7 +529,7 @@
         "pytest"
       ],
       "team": null,
-      "description": "ML prediction server built from raw TCP sockets.",
+      "description": "An ML prediction server built from raw TCP sockets with a bounded thread pool.",
       "highlights": [
         "Created a concurrent HTTP/WSGI server from raw TCP sockets with a bounded thread pool, serving a Flask endpoint that handled 5 simultaneous requests in 0.51s examined by 3 tests on pytest",
         "Implemented linear regression from scratch using the numpy normal equation, matching scikit-learn coefficients to within 1e-11, and packaged the service as a docker image"
@@ -541,7 +546,7 @@
       "tags": [
         "Next.js",
         "React",
-        "Tailwind CSS",
+        "Tailwind",
         "Supabase",
         "Redis",
         "Three.js",
@@ -550,15 +555,13 @@
         "GitHub Actions"
       ],
       "team": null,
-      "description": "Personal portfolio site with RAG chat, TTS, VRM avatar lip sync, and project showcase.",
+      "description": "A personal portfolio site with a retrieval-augmented generation chat, TTS pipeline, and 3D VRM avatar with lip sync.",
       "highlights": [
         "Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-5 most relevant chunks from resume and project data at a 0.2 cosine similarity threshold and feeding them as context to GPT-4o mini",
         "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase",
         "Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every 10 words to pipeline TTS fetches before the full response completes",
-        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder",
-        "Implemented a sequential fetch queue feeding a downstream playback queue, ensuring multi-chunk TTS audio plays in order without overlap regardless of network jitter",
+        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder, cutting per-chunk decode latency to near zero",
         "Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio AnalyserNode at 60fps and lerping VRM mouth blend shapes frame-by-frame",
-        "Optimised the VRM render loop by caching all bone references on load, removing per-frame getNormalizedBoneNode calls, achieving a stable 60fps on mid-range hardware",
         "Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (10 req / 60 s), logged all interactions to Supabase, and authored a GDPR-compliant privacy policy",
         "Shipped on Next.js 14, React 19, and Tailwind v4 with a 3-tab navigation system, hash-synced deep linking, a filterable project grid across 4 categories, and modal drill-downs for 15 projects"
       ]
@@ -573,8 +576,8 @@
       "type": "personal",
       "tags": [
         "Node.js",
-        "OpenWeatherMap API",
-        "Discord"
+        "Discord",
+        "OpenWeatherMap API"
       ],
       "team": null,
       "description": "A Discord bot integrating the OpenWeatherMap API to display real-time weather data on demand.",
@@ -583,7 +586,7 @@
       ]
     },
     {
-      "id": "proj-trading-card-generator",
+      "id": "proj-youtuber-trading-card-generator",
       "title": "YouTuber Trading Card Generator",
       "event": null,
       "award": null,
@@ -597,7 +600,7 @@
         "Pillow"
       ],
       "team": null,
-      "description": "Python application that auto-fetches YouTube channel stats and overlays data onto custom card templates.",
+      "description": "A Python application that auto-fetches YouTube channel stats and overlays data onto custom card templates.",
       "highlights": [
         "Developed a Python application integrating YouTube Data API and BeautifulSoup web scraping to auto-fetch channel stats, avatars, and quotes, then programmatically overlay data onto custom card templates via Pillow"
       ]
@@ -612,11 +615,10 @@
       "type": "personal",
       "tags": [
         "Swift",
-        "iOS",
-        "CS50x"
+        "iOS"
       ],
       "team": null,
-      "description": "Educational iOS app in Swift visualizing data for India's 28 states and 8 union territories, delivered as a CS50x final project.",
+      "description": "An educational iOS app in Swift visualizing data for India's 28 states and 8 union territories, built as a CS50x final project.",
       "highlights": [
         "Built an educational iOS app in Swift visualizing data for India's 28 states and 8 union territories as a CS50x final project, delivered as a functional MVP within a one-week deadline"
       ]
@@ -634,7 +636,7 @@
         "MS Access"
       ],
       "team": null,
-      "description": "Desktop grade management application enabling educators to input, store, and link student academic records.",
+      "description": "A desktop grade management application enabling educators to input, store, and link student academic records.",
       "highlights": [
         "Developed a desktop grade management application in Visual Basic and MS Access enabling educators to input, store, and link student academic records"
       ]
@@ -649,10 +651,10 @@
       "type": "personal",
       "tags": [
         "Unreal Engine",
-        "Game Development"
+        "game development"
       ],
       "team": null,
-      "description": "2D platformer created in Unreal Engine within a 48-hour sprint.",
+      "description": "A 2D platformer created in Unreal Engine within a 48-hour sprint, securing 40+ downloads on itch.io.",
       "highlights": [
         "Created a 2D platformer in Unreal Engine within a 48-hour sprint, securing 40+ downloads on itch.io through effective use of open-source assets"
       ]
@@ -794,7 +796,7 @@
       ]
     },
     {
-      "id": "vol-nps-judge",
+      "id": "vol-judge-nps",
       "role": "Judge",
       "organization": "National Public School, Creative Writing Competition",
       "date": "Jan 2021",
@@ -804,7 +806,7 @@
       ]
     },
     {
-      "id": "vol-cas-summit",
+      "id": "vol-un-sdg-summit",
       "role": "UN SDG International Summit Participant",
       "organization": "CAS Summit, NES International School",
       "date": "Jan 2021",
@@ -817,26 +819,26 @@
   "awards": [
     {
       "id": "award-bci-ux",
-      "name": "Best User Experience",
-      "issuer": "BCI Invent Hackathon 2026",
+      "name": "BCI Invent Hackathon 2026, Best User Experience",
+      "issuer": "BCI",
       "date": "Oct 2026"
     },
     {
       "id": "award-nwhacks-gemini",
-      "name": "Finalist: Best Use of Google Gemini API & Best Use of .tech Domain",
-      "issuer": "nwHacks 2026",
+      "name": "nwHacks 2026 Finalist, Best Use of Google Gemini API & Best Use of .tech Domain",
+      "issuer": "nwHacks",
       "date": "Jan 2026"
     },
     {
       "id": "award-foodbridge-peoples-choice",
-      "name": "People's Choice Award",
-      "issuer": "UVicHacks 2026 (FoodBridge)",
+      "name": "FoodBridge People's Choice Award",
+      "issuer": "UVicHacks 2026",
       "date": "Jan 2026"
     },
     {
       "id": "award-health-safety-5th",
-      "name": "5th Place",
-      "issuer": "Tenfold Cursor Hackathon (Health & Safety Checker, 2025)",
+      "name": "Health & Safety Checker 5th Place",
+      "issuer": "Tenfold Cursor Hackathon",
       "date": "Sep 2025"
     },
     {
