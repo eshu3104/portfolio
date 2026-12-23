@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "tsx --test tests/*.test.ts*",
-    "sync-resume": "tsx --env-file=.env.local scripts/sync-resume.ts"
+    "sync-resume": "tsx --env-file=.env.local scripts/sync-resume.ts",
+    "update-chatbot": "tsx --env-file=.env.local scripts/update-chatbot.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.100.1",
