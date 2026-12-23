@@ -1,6 +1,6 @@
 # Portfolio — Eshu Belgotra
 
-My personal portfolio, built around an interactive **3D AI avatar** ("digital twin") that answers questions about my background in real time — speaking the answers aloud with synced lip movement.
+My personal portfolio, built around a **3D robot** ("digital twin") that answers questions about my background and says the answers out loud, with its LED visor moving to the voice.
 
 🌐 **Live:** [eshu.earth](https://eshu.earth)
 
@@ -8,32 +8,31 @@ My personal portfolio, built around an interactive **3D AI avatar** ("digital tw
 
 ## What makes it interesting
 
-This isn't a static portfolio. Ask the avatar a question and it:
+This isn't a static portfolio. Ask the robot a question and it:
 
 1. Embeds your question and runs a **vector similarity search** over my résumé (RAG).
 2. Streams a grounded answer back token-by-token from an LLM.
 3. Converts each sentence to speech as it arrives and plays it through a **WebAudio queue**.
-4. Drives the 3D model's **lip-sync** from the real-time audio amplitude, plus idle blinking, breathing, and eye-tracking that follows your cursor.
+4. Draws the voice on the robot's **LED visor**, using live frequencies from the WebAudio analyser.
 
-Alongside the avatar, the résumé content (experience, projects, skills, awards, etc.) is rendered as animated, filterable tabs — all sourced from a single JSON file that's **generated automatically from my LaTeX résumé**.
+The rest is one page of real results from my résumé, with the full text one click away.
 
 ## Features
 
-- 🤖 **RAG-powered chat** — answers grounded in my résumé via semantic search; no hallucinated details.
-- 🗣️ **Real-time text-to-speech** with amplitude-driven lip-sync on a `.glb` avatar.
-- 🎭 **3D avatar** — blinking, idle sway, and cursor/touch eye-tracking (three.js, shape-key visemes).
-- 📄 **Automated résumé pipeline** — LaTeX → structured JSON + vector embeddings, one command.
-- 🌓 **Dark mode**, responsive layout, and Framer Motion animations throughout.
-- 📨 **Contact form** with rate limiting and email delivery.
-- 🔒 **Rate limiting** on all AI/email endpoints (Upstash Redis).
+- **RAG-powered chat:** answers come from my résumé through semantic search.
+- **Real-time speech** that drives the visor.
+- **A robot built in code:** no model file to download. Devices that can't run 3D smoothly get a picture instead.
+- **Automated résumé pipeline:** LaTeX to structured JSON and vector embeddings, in one command.
+- **Dark and light themes**, keyboard and screen reader support, reduced motion.
+- **Contact form** with email delivery, and rate limits on every AI and email endpoint.
 
 ## Tech stack
 
 | Area | Tools |
 |------|-------|
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
-| Styling | Tailwind CSS v4, Framer Motion |
-| 3D / Avatar | three.js, @react-three/fiber, @react-three/drei |
+| Styling | Tailwind CSS v4 |
+| 3D | three.js |
 | AI / RAG | OpenAI (embeddings + `gpt-4o-mini` chat + `tts-1` speech), Supabase pgvector |
 | Résumé sync | Anthropic Claude (LaTeX → JSON parsing) |
 | Infra | Supabase (Postgres + vector search), Upstash Redis (rate limiting), Resend (email) |
@@ -53,8 +52,8 @@ Alongside the avatar, the résumé content (experience, projects, skills, awards
       └────────────────┼─▶│ /api/tts     │─speech▶ OpenAI tts-1       │
                        │  └──────┬───────┘                            │
  ┌─────────┐           │         │ PCM audio                          │
- │ 3D GLB  │◀─amplitude┼─ WebAudio queue ◀──────┘                     │
- │ avatar  │  lip-sync │                                              │
+ │ Robot   │◀─levels───┼─ WebAudio queue ◀──────┘                     │
+ │ visor   │           │                                              │
  └─────────┘           └─────────────────────────────────────────────┘
 ```
 
@@ -92,7 +91,7 @@ RESEND_API_KEY=
 
 ## Updating résumé content
 
-Content for both the visible site **and** the avatar's knowledge comes from one place: `app/data/resume.tex`.
+Content for both the visible site **and** the robot's knowledge comes from one place: `app/data/resume.tex`.
 
 ```bash
 npm run sync-resume   # loads .env.local
@@ -102,10 +101,14 @@ This single command:
 
 1. Reads `app/data/resume.tex`.
 2. Uses Claude to parse it into structured JSON.
-3. Writes `app/data/experiences.json` (rendered by the site's tabs).
-4. Chunks + embeds the content and upserts it into Supabase (powers the avatar's answers).
+3. Writes `app/data/experiences.json` (rendered by the page).
+4. Chunks + embeds the content and upserts it into Supabase (powers the chat).
 
-Because both the visible content **and** the avatar's knowledge derive from this one file, the site and the chatbot can never drift out of sync — updating my résumé is a single source-of-truth change, not a manual copy-paste across the app and a vector database.
+Because both the visible content **and** the robot's knowledge derive from this one file, the résumé details on the page and the chatbot's answers stay in sync. The short site copy below is the exception.
+
+### Site copy
+
+The short summaries and number rows live in `app/data/site.json`, edited by hand. Each block names the résumé entries it covers in `match`. An entry with no copy still appears, using its résumé text. A test fails if a number in the copy isn't in `resume.tex`.
 
 ### Continuous deployment of résumé data
 
@@ -125,22 +128,35 @@ Pushing the committed JSON then triggers a Vercel redeploy, so the live site and
 | `npm run build` | Production build |
 | `npm run start` | Serve the production build |
 | `npm run lint` | Run ESLint |
+| `npm test` | Run the tests (build first, so the page content is checked too) |
 | `npm run sync-resume` | Regenerate résumé JSON + embeddings from LaTeX |
+
+Pull requests run the type check, lint, build and tests ([`ci.yml`](.github/workflows/ci.yml)).
 
 ## Project structure
 
 ```
 app/
-├── api/
-│   ├── chat/      # RAG chat — embed, search, stream
-│   ├── tts/       # OpenAI text-to-speech (PCM stream)
-│   └── contact/   # Resend email + rate limiting
-├── components/    # Hero, TalkingHead (3D avatar), Tabs, Timeline, Projects, …
-├── data/          # resume.tex (source) + experiences.json (generated)
-└── lib/           # shared types
-scripts/           # sync-resume.ts
-public/            # avatar.glb (local, gitignored), resume PDF, assets
+├── api/               # chat (search + answer), tts (speech), contact (email)
+├── components/
+│   ├── sections/      # one file per section of the page
+│   └── robot/         # the 3D robot, and the picture shown when 3D can't run
+├── hooks/             # chat, voice and theme logic
+├── data/              # resume.tex (source), experiences.json (generated), site.json (copy)
+└── lib/               # types, content matching, AI model names
+scripts/               # sync-resume.ts
+tests/
 ```
+
+To change an AI model, edit `app/lib/models.ts`, then the privacy page and this file.
+
+## Design rules
+
+- Colours are defined once at the top of `app/globals.css`. Use their names (`bg-panel`, `text-dim`), not raw values. The visor-shaped footer is the one exception, because it looks the same in both themes.
+- Silver and grey only. The robot's visor is the one place with colour.
+- Lead with the result, then how it was done. Plain words, no taglines above headings.
+- Separate things with space and thin lines, not cards.
+- Everything works without 3D, without motion, and with a keyboard.
 
 ---
 
