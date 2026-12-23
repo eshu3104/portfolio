@@ -1,0 +1,134 @@
+{
+  "headline": "I build data and AI systems.",
+  "intro": "Computer science student at UVic. I just built an AI agent for BCI, and I lead a team of 12 on campus.",
+  "starters": ["How did Eshu cut AI costs at BCI?", "Which hackathons has Eshu won?"],
+  "work": [
+    {
+      "match": ["BCI"],
+      "name": "BCI",
+      "lead": "I built the AI agent that keeps the team behind a C$36.5B infrastructure portfolio up to date.",
+      "systems": [
+        {
+          "name": "Fund News AI Agent",
+          "state": "Live in production",
+          "text": "Reads quarterly fund reports, summarizes them and posts a daily digest to Teams for a 70-person department.",
+          "facts": [
+            ["30 sec", "to turn a 100,000-token report into a 250-word briefing", "Claude API with schema-enforced structured output"],
+            ["$0.21", "per report, 96% under the monthly budget", "Prompt caching, deduplication and cost tracked on every record"],
+            ["100%", "of stored records matched to the right fund and quarter, across 27 funds", "Fixed validation rules, kept separate from the AI summaries"],
+            ["0", "failed production runs since launch", "Idempotent Delta Lake upserts, so a retry never duplicates a record"]
+          ]
+        },
+        {
+          "name": "Reference Data Manager",
+          "state": "In development",
+          "text": "A web app that replaces scattered Excel files, SharePoint lists and hand-edited SQL. Every edit records who changed what, and when.",
+          "facts": [
+            ["98%", "test coverage without a live database", "Hexagonal architecture keeps the business rules separate from Databricks"]
+          ]
+        }
+      ],
+      "ask": "What did Eshu build at BCI?"
+    },
+    {
+      "match": ["RBC Borealis"],
+      "name": "RBC Borealis",
+      "lead": "I built the machine learning behind an analytics dashboard, working with 2 senior AI researchers.",
+      "facts": [
+        ["1,048", "days of traffic in one pipeline that can be re-run at any time", "Feeds 16 report sections in Streamlit"],
+        ["Auto", "flags for days when traffic surges", "Isolation Forest, 300 trees over 8 daily signals"],
+        ["2,081", "page titles sorted into groups without manual tagging", "TF-IDF and KMeans, with forecasts across 4 channels"]
+      ],
+      "ask": "What did Eshu do at RBC Borealis?"
+    },
+    {
+      "match": ["Island Health"],
+      "name": "Island Health",
+      "lead": "I replaced spreadsheets and legacy databases used across BC's healthcare system.",
+      "facts": [
+        ["80%", "less time spent on manual data entry", "Automated SQL Server pipelines over 10,000+ patient records"],
+        ["5,000+", "committee members managed in one app instead of spreadsheets", "Power Apps with permission workflows and PDF reports"],
+        ["2,000+", "housing applications a year supported by a rebuilt mental health system", "Moved from MS Access to SQL Server, with a new schema"],
+        ["10+ hrs", "saved every week for the applications team", "PowerShell scripts and SSIS pipelines"]
+      ],
+      "ask": "What did Eshu do at Island Health?"
+    }
+  ],
+  "projects": [
+    {
+      "match": ["BCI App Store"],
+      "name": "BCI App Store",
+      "tagline": "Won Best User Experience, 17 teams",
+      "lead": "One place for staff to find, open and request every app, report and dashboard. Its AI search only returns things that exist.",
+      "facts": [
+        ["2.5 days", "from Flask prototype to full product", "React and Node.js, on a 5-person team where I wrote 52% of the commits"],
+        ["480+", "apps and reports in one searchable catalogue", "Loaded and cleaned with PowerShell and SQL MERGE pipelines"],
+        ["360", "passing tests that never touch the data warehouse", "Repository pattern with a live and an in-memory data layer"]
+      ]
+    },
+    {
+      "match": ["PreCheck"],
+      "name": "PreCheck.ai",
+      "tagline": "nwHacks finalist, 600+ participants",
+      "lead": "Helps clinics avoid preventable claim denials, with fixes that cite the policy.",
+      "facts": [
+        ["24 hours", "to design, build and pitch it", "I co-led the 4-person team, ran standups and led the pitch"],
+        ["4 stages", "from scanned claim to suggested fix", "Gemini Vision OCR, RAG policy audit, ML risk scoring and a dashboard"]
+      ],
+      "link": "Visit PreCheck.ai"
+    },
+    {
+      "match": ["Pontoon"],
+      "name": "Mozilla Pontoon",
+      "tagline": "Open source, 120K lines of code",
+      "lead": "Two bug fixes to the platform Mozilla uses to translate Firefox.",
+      "facts": [
+        ["Merged", "a fix that restored headers on every dashboard page", "Reviewed by Mozilla's maintainers, PR #4289"],
+        ["30/30", "endpoint tests passing after fixing 404s on renamed projects", "History fallbacks across 3 Django REST Framework endpoints"]
+      ],
+      "link": "See my pull requests"
+    },
+    {
+      "match": ["Numpy Model"],
+      "name": "Numpy Model Server",
+      "tagline": "Built from raw TCP sockets",
+      "lead": "A concurrent web server I wrote from scratch, serving predictions from a model I also wrote from scratch.",
+      "facts": [
+        ["0.51 s", "to answer 5 requests at the same time", "Bounded thread pool, packaged as a Docker image"],
+        ["1e-11", "largest gap from scikit-learn's own coefficients", "Linear regression using the NumPy normal equation"]
+      ],
+      "link": "View the code"
+    }
+  ],
+  "moreProjects": [
+    { "match": ["Portfolio Site"], "name": "This website", "lead": "Ask the robot a question and it searches my résumé, writes an answer and says it out loud." },
+    { "match": ["FoodBridge"], "name": "FoodBridge", "lead": "People's Choice winner. Connects surplus food from businesses to shelters, built in 24 hours." },
+    { "match": ["SkyNet"], "name": "SkyNet Space Biology", "lead": "Search by meaning across 608 NASA publications, with answers shaped for 3 kinds of reader." },
+    { "match": ["DeepRacer"], "name": "AWS DeepRacer", "lead": "Placed 5th out of 100 in a physical race with a self-driving car I trained." },
+    { "match": ["Health & Safety"], "name": "Health & Safety Checker", "lead": "Chrome extension that flags risky products on Amazon, eBay and Walmart. Built in 4 hours, 5th place." },
+    { "match": ["FairFind"], "name": "FairFind", "lead": "Shopping interface designed around fairness. Everyone in user testing finished every task." },
+    { "match": ["Residence Maintenance"], "name": "UVic Maintenance Portal", "lead": "Led a 6-person team designing one repair-request portal for 2,000+ students." }
+  ],
+  "leadership": [
+    {
+      "match": ["Senior Community Leader", "Community Leader"],
+      "name": "UVic Residence",
+      "lead": "I supervise 12 Community Leaders, after three years of doing the job myself.",
+      "facts": [
+        ["12", "student leaders I manage", "Team meetings, one-on-ones, performance reviews and shift schedules"],
+        ["$2,000+", "budget I allocate", "Programming, harm reduction and other accounts"],
+        ["200+", "residents supported each term", "First person they came to, with 13+ programs a semester"],
+        ["100%", "of incidents resolved", "First point of contact for crises and conflict on night duty"]
+      ],
+      "ask": "How does Eshu lead a team of 12?"
+    },
+    {
+      "match": ["Teaching Assistant", "Python Workshop"],
+      "name": "Teaching",
+      "facts": [
+        ["184", "students coached on resumes, cover letters and portfolios", "360+ documents reviewed for UVic's co-op department"],
+        ["60+", "students per session mentored in Python", "UVic WEST and Redbrick workshops, 2024"]
+      ]
+    }
+  ]
+}
