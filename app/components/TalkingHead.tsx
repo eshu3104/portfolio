@@ -32,12 +32,13 @@ const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: numb
 // The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
 const SIX_SEVEN_IDLE_S = 67
 
-const EYE_LIMIT_X     = 0.25
-const EYE_LIMIT_Y     = 0.35
-const EYE_SENSITIVITY = 0.5
+const EYE_LIMIT_X     = 0.12
+const EYE_LIMIT_Y     = 0.18
+const EYE_SENSITIVITY = 0.3
 
-// Resting expression
-const HAPPY = 0.6
+// Resting expression: a soft smile, lids just low enough to touch the iris (no white above it)
+const HAPPY    = 0.3
+const LID_REST = 0.12
 
 // Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
 const MOUTH_GAIN      = 4
@@ -97,7 +98,8 @@ function Scene({ amplitude }: { amplitude: number }) {
   const loadedRef = useRef(false)
   const morphMeshesRef = useRef<THREE.Mesh[]>([])
   const clockRef  = useRef(new THREE.Clock())
-  const mouseRef  = useRef(new THREE.Vector2(0, 0))
+  const mouseRef  = useRef(new THREE.Vector2(0, 0))   // gaze target, relative to the eyes on screen
+  const pointerRef = useRef<{ x: number; y: number } | null>(null)   // last cursor/touch, client px
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
   const tRef      = useRef(0)
 
@@ -172,7 +174,10 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     const meshes: THREE.Mesh[] = []
     scene.traverse((o) => {
-      if (o instanceof THREE.Mesh && o.morphTargetDictionary) meshes.push(o)
+      if (!(o instanceof THREE.Mesh)) return
+      if (o.morphTargetDictionary) meshes.push(o)
+      // Unlit eyes: the texture has its own highlight, and the scene lights add mismatched moving ones
+      if (o.name.startsWith("Eyeball")) o.material = new THREE.MeshBasicMaterial({ map: o.material.map })
     })
     morphMeshesRef.current = meshes
     setShape(meshes, "happy", HAPPY)
@@ -188,19 +193,10 @@ function Scene({ amplitude }: { amplitude: number }) {
   }, [])
 
   useEffect(() => {
-    const onMouseMove = (e: MouseEvent) => {
-      mouseRef.current.set(
-        (e.clientX / window.innerWidth) * 2 - 1,
-        -(e.clientY / window.innerHeight) * 2 + 1
-      )
-    }
+    const onMouseMove = (e: MouseEvent) => { pointerRef.current = { x: e.clientX, y: e.clientY } }
     const onTouchMove = (e: TouchEvent) => {
       const touch = e.touches[0]
-      if (!touch) return
-      mouseRef.current.set(
-        (touch.clientX / window.innerWidth) * 2 - 1,
-        -(touch.clientY / window.innerHeight) * 2 + 1
-      )
+      if (touch) pointerRef.current = { x: touch.clientX, y: touch.clientY }
     }
 
     // Default eyes slightly down on mobile (toward the input)
@@ -214,7 +210,7 @@ function Scene({ amplitude }: { amplitude: number }) {
     }
   }, [])
 
-  useFrame(() => {
+  useFrame((state) => {
     if (!loadedRef.current) return
     const morphMeshes = morphMeshesRef.current
 
@@ -240,6 +236,18 @@ function Scene({ amplitude }: { amplitude: number }) {
       const camY = eyeCenter.y - cameraDropRef.current
       cameraRef.current.position.set(camX, camY + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current)
       cameraRef.current.lookAt(camX, camY + LOOK_Y_OFFSET, 0)
+
+      // Gaze target = cursor relative to where the eyes are on screen (not the window centre),
+      // so he looks straight out when the cursor is on his face
+      const pointer = pointerRef.current
+      if (pointer) {
+        const rect = state.gl.domElement.getBoundingClientRect()
+        const eyes = tempVecRef.current.copy(eyeCenter).project(cameraRef.current)
+        mouseRef.current.set(
+          (pointer.x - (rect.left + (eyes.x + 1) / 2 * rect.width)) / (window.innerWidth / 2),
+          -(pointer.y - (rect.top + (1 - eyes.y) / 2 * rect.height)) / (window.innerHeight / 2)
+        )
+      }
     }
 
     const q    = tempQuatRef.current
@@ -296,8 +304,8 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     // ── Neck follow ───────────────────────────────────────────────────────
     if (neckRef.current) {
-      const headTargetY = THREE.MathUtils.clamp(mouseRef.current.x * 0.15, -0.2, 0.2)
-      const headTargetX = THREE.MathUtils.clamp(-mouseRef.current.y * 0.08, -0.1, 0.1)
+      const headTargetY = THREE.MathUtils.clamp(mouseRef.current.x * 0.1, -0.12, 0.12)
+      const headTargetX = THREE.MathUtils.clamp(-mouseRef.current.y * 0.05, -0.06, 0.06)
       const neckOffset = neckOffsetRef.current
       neckOffset.y = THREE.MathUtils.lerp(neckOffset.y, headTargetY, 0.04)
       neckOffset.x = THREE.MathUtils.lerp(neckOffset.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
@@ -363,7 +371,7 @@ function Scene({ amplitude }: { amplitude: number }) {
         blinkTimerRef.current = 0
       }
     }
-    setShape(morphMeshes, "blink", blinkValueRef.current)
+    setShape(morphMeshes, "blink", LID_REST + (1 - LID_REST) * blinkValueRef.current)
   })
 
   return (
