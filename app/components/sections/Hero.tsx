@@ -40,6 +40,7 @@ export default function Hero({ headline, intro, starters }: Props) {
       id="home"
       className="relative h-[calc(100svh-4rem)] max-h-[61.25rem] min-h-[620px] overflow-hidden stacked:h-auto stacked:max-h-none stacked:min-h-0"
     >
+      <div className="calm absolute inset-x-0 bottom-0 -z-10 h-2/5 mask-t-from-0%" />
       <div className="absolute inset-0 stacked:relative stacked:h-[min(58svh,110vw)]">
         <Robot mode={speaking ? "talk" : loading && !answer ? "think" : "idle"} getAnalyser={getAnalyser} />
       </div>

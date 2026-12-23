@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 import Footer from "./components/Footer"
+import LightGrid from "./components/LightGrid"
 import Contact from "./components/sections/Contact"
 import Hero from "./components/sections/Hero"
 import Leadership from "./components/sections/Leadership"
@@ -33,16 +34,21 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(profile).replace(/</g, "\\u003c") }}
       />
+      <LightGrid />
       <main>
         <Hero headline={site.headline} intro={site.intro} starters={site.starters} />
-        <Work />
-        <Projects />
-        <Leadership />
-        <Record />
-        <Skills />
-        <Contact />
+        <div className="calm">
+          <Work />
+          <Projects />
+          <Leadership />
+          <Record />
+          <Skills />
+          <Contact />
+        </div>
       </main>
-      <Footer />
+      <div className="calm flow-root">
+        <Footer />
+      </div>
     </>
   )
 }

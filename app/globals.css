@@ -76,6 +76,18 @@
   }
 }
 
+/* The page colour with a 4px square hole every 22px (CELL in LightGrid.tsx) */
+@utility light-sheet {
+  background:
+    linear-gradient(transparent 4px, var(--bg) 4px) 0 9px / 22px 22px,
+    linear-gradient(90deg, transparent 4px, var(--bg) 4px) 9px 0 / 22px 22px;
+}
+
+/* Hides the lights behind the text column, so they only show at the sides of the page */
+@utility calm {
+  background: linear-gradient(90deg, transparent, var(--bg) max(0px, 50% - 38.75rem) calc(50% + 38.75rem), transparent);
+}
+
 /* Swaps the page colours for everything inside */
 @utility band {
   --ink: var(--band-ink);
