@@ -57,7 +57,7 @@ const sections: Section[] = [
           The AI&apos;s response is also converted to synthesised speech via Google
           Cloud Text-to-Speech and played through your browser —{" "}
           <strong>no audio is recorded from your device</strong>.
-          Nothing is sold. No cookies. No ads. No trackers. One theme preference is kept in localStorage.
+          Nothing is sold. No cookies. No ads. Visits are counted without cookies through Vercel Web Analytics. One theme preference is kept in localStorage.
         </p>
         <p className="mt-3 text-sm leading-relaxed text-ink">
           The full legal detail is below. If something isn&apos;t clear, email{" "}
@@ -141,6 +141,13 @@ const sections: Section[] = [
         "Legitimate interests",
         "Vercel edge logs (Vercel's own infrastructure — see Vercel Privacy Policy)",
       ],
+      [
+        "Visit data (time, page address, referring site, approximate location down to city, browser, operating system, device type)",
+        "Every page view",
+        "Counting visits and seeing how people find the site",
+        "Legitimate interests (Art. 6(1)(f) GDPR)",
+        "Vercel Web Analytics",
+      ],
     ],
   },
 
@@ -157,12 +164,12 @@ const sections: Section[] = [
       {
         label: "Tracking pixels or fingerprinting",
         detail:
-          "No tracking pixels, web beacons, canvas fingerprinting, or device fingerprinting are used.",
+          "No tracking pixels, web beacons, or canvas fingerprinting are used. To count visitors without cookies, Vercel Web Analytics recognises a visit by a code (hash) made from the request your browser sends.",
       },
       {
-        label: "Analytics",
+        label: "Other analytics",
         detail:
-          "No Google Analytics, Mixpanel, Amplitude, Posthog, or equivalent analytics service is installed.",
+          "No Google Analytics, Mixpanel, Amplitude, Posthog, or equivalent service is installed. Vercel Web Analytics is the only one used.",
       },
       {
         label: "Advertising data",
@@ -213,6 +220,11 @@ const sections: Section[] = [
           "Vercel retains server-side access logs according to their own data retention policy. This site has no control over that retention. See vercel.com/legal/privacy-policy.",
       },
       {
+        label: "Vercel Web Analytics",
+        detail:
+          "The session that links your page views is discarded after 24 hours. Vercel controls how long the visit data itself is kept. See vercel.com/docs/analytics/privacy-policy.",
+      },
+      {
         label: "Contact form submissions",
         detail:
           "Retained only as long as the email correspondence is active. Not stored in any database operated by this site. Resend processes the email transiently and does not store message content beyond delivery.",
@@ -226,9 +238,9 @@ const sections: Section[] = [
     title: "Third-Party Sub-Processors",
     items: [
       {
-        label: "Vercel (hosting and edge network)",
+        label: "Vercel (hosting, edge network and analytics)",
         detail:
-          "All web traffic passes through Vercel's infrastructure. Vercel may log IP addresses, user-agent strings, and request paths for infrastructure and security purposes. Privacy policy: vercel.com/legal/privacy-policy",
+          "All web traffic passes through Vercel's infrastructure. Vercel may log IP addresses, user-agent strings, and request paths for infrastructure and security purposes. Vercel Web Analytics also counts visits to this site. Privacy policy: vercel.com/legal/privacy-policy",
       },
       {
         label: "Supabase (database)",
@@ -295,12 +307,19 @@ const sections: Section[] = [
             Retaining logs for 30 days allows investigation of any security
             incidents or misuse patterns after the fact.
           </li>
+          <li>
+            <strong className="text-ink">
+              Understanding visits:
+            </strong>{" "}
+            Counting page views shows whether people find the site and which
+            pages they read.
+          </li>
         </ol>
         <p className="mt-4 text-sm leading-relaxed text-dim">
           A balancing test has been considered: the data collected is minimal
           (no names, no account data, no persistent identifiers beyond IP), the
-          retention period is short (30 days), and the purposes are limited to
-          the operational integrity of the site. The processing is proportionate
+          chat retention period is short (30 days), and the purposes are limited to
+          running the site and counting visits. The processing is proportionate
           and unlikely to override the interests or fundamental rights of users.
           You have the right to object to this processing at any time (see
           section 9).
@@ -511,8 +530,9 @@ const sections: Section[] = [
       <p className="text-sm leading-relaxed text-dim">
         This site does not use cookies of any kind. No first-party cookies, no
         third-party cookies, no session storage, no
-        tracking pixels, no web beacons, no canvas or browser fingerprinting,
-        and no cross-site tracking of any kind. One value is kept in
+        tracking pixels, no web beacons, no canvas fingerprinting,
+        and no cross-site tracking of any kind. Vercel Web Analytics counts
+        visits without cookies. One value is kept in
         localStorage: your theme preference (&quot;dark&quot; or &quot;light&quot;). It contains
         no personal data and is never sent to the server. Chat message history
         is held only in in-memory React state, which is cleared when you close

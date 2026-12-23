@@ -36,7 +36,7 @@ The rest is one page of real results from my résumé, with the full text one cl
 | AI / RAG | OpenAI (embeddings + `gpt-6-luna` chat) and Google Cloud Text-to-Speech, Supabase pgvector |
 | Résumé sync | Anthropic Claude (LaTeX → JSON parsing) |
 | Infra | Supabase (Postgres + vector search), Upstash Redis (rate limiting), Resend (email) |
-| Deploy | Vercel |
+| Deploy | Vercel, Vercel Web Analytics |
 
 ## Architecture
 

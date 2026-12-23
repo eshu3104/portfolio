@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Doto, Host_Grotesk } from "next/font/google";
 import Nav from "./components/Nav";
@@ -32,6 +33,7 @@ export default function RootLayout({
       <body className="font-sans">
         <Nav />
         {children}
+        <Analytics />
       </body>
     </html>
   );
