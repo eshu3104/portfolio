@@ -421,20 +421,17 @@
   \end{itemize}
 
     \resumeProjectHeading
-  {Personal Portfolio Site}{eshu.earth}
-  {Next.js · Tailwind · Supabase · Redis · Three.js · WebAudio · OpenAI · GitHub Actions}
-  {May 2026}
+  {Personal Portfolio Site v2.0}{eshu.earth}
+  {Next.js, Tailwind, Supabase, Redis, Three.js, WebAudio, OpenAI, Google Cloud TTS, GitHub Actions}
+  {May -- Dec 2026}
   {https://www.eshu.earth}
 \begin{itemize}
-  \resumeItem{Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-\textbf{5} most relevant chunks from resume and project data at a \textbf{0.2} cosine similarity threshold and feeding them as context to GPT-4o mini, grounding every response in accurate personal data}
-  \resumeItem{Automated knowledge-base sync via a GitHub Actions workflow triggered on \texttt{resume.tex} commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI \texttt{text-embedding-3-small}, and upserts to Supabase, keeping the chat current with zero manual steps}
-  \resumeItem{Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every \textbf{10} words to pipeline TTS fetches before the full response completes, minimising time-to-first-audio}
-  \resumeItem{Built a low-latency TTS pipeline using OpenAI \texttt{tts-1}, switching from MP3 to raw PCM output (Int16, \textbf{24}kHz mono) and manually constructing \texttt{AudioBuffer} objects to bypass the browser MP3 decoder entirely, cutting per-chunk decode latency to near zero}
-  \resumeItem{Implemented a sequential fetch queue feeding a downstream playback queue, ensuring multi-chunk TTS audio plays in order without overlap regardless of network jitter between OpenAI TTS API responses}
-  \resumeItem{Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio \texttt{AnalyserNode} at \textbf{60}fps and lerping VRM mouth blend shapes frame-by-frame, syncing amplitude into a React Three Fiber frame-loop ref to avoid stale closure bugs}
-  \resumeItem{Optimised the VRM render loop by caching all bone references on load, removing per-frame \texttt{getNormalizedBoneNode} calls, and calling \texttt{vrm.update(delta)} last to prevent bone rotation overwrites, achieving a stable \textbf{60}fps on mid-range hardware}
-  \resumeItem{Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (\textbf{10} req / \textbf{60} s), logged all interactions to Supabase with IP, question, and response fields, and authored a GDPR-compliant privacy policy covering data collection, retention schedules, sub-processors, and user rights across \textbf{5} jurisdictions}
-  \resumeItem{Shipped on Next.js 14, React 19, and Tailwind v4 with a \textbf{3}-tab navigation system, hash-synced deep linking, a filterable project grid across \textbf{4} categories, and modal drill-downs for \textbf{15} projects}
+  \resumeItem{Launched v1 with a retrieval-augmented chat assistant (OpenAI embeddings, Supabase vector search) and a lip-synced Three.js avatar that spoke its answers}
+  \resumeItem{Rebuilt the site as v2.0, cutting the initial page download by \textbf{58\%} (1,013 KB to 421 KB) and raising its Lighthouse scores from \textbf{46} to \textbf{87} for mobile performance and from \textbf{94} to \textbf{100} for accessibility}
+  \resumeItem{Added conversation memory in v2.0: v1 treated every question separately, while v2.0 uses the last \textbf{3} exchanges and searches with both new and recent questions to handle a change of subject}
+  \resumeItem{Replaced the v1 avatar with a robot modeled in Three.js code, whose visor displays live audio frequencies at \textbf{60} fps under a simulated \textbf{6x} CPU slowdown and becomes a still image on devices that cannot keep up}
+  \resumeItem{Redesigned the content pipeline so GitHub Actions and Claude redraft only the copy that changed in \texttt{resume.tex} and save it for review, where v1 published directly to the live site}
+  \resumeItem{Introduced \textbf{18} automated tests and a shared limit of \textbf{1,000} spoken sentences a day, on top of the per-visitor limits from v1}
 \end{itemize}
 
   \resumeProjectHeadingDateOnly{Discord Weather Bot (TooBlue)}{May 2024 -- Jun 2024}
