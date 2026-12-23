@@ -139,7 +139,7 @@
   \item[] {\small \textbf{Fund News AI Agent} \textit{(live in production)}: Reads quarterly reports from external fund managers, summarizes them with AI and posts a daily Teams digest to the $\sim$70-person department managing BCI's C\$36.5B infrastructure portfolio}\\[1pt]
     {\small \textbf{Stack:} Python, Claude API, Databricks, PySpark, Delta Lake, Unity Catalog, Microsoft Graph API, Pydantic, pytest, Azure DevOps}
   \begin{itemize}
-    \resumeItem{\textbf{Built an incremental ingestion pipeline} using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to \textbf{$\sim$70 staff} by the next business day}
+    \resumeItem{\textbf{Built an incremental ingestion pipeline for the Fund News AI Agent} using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to \textbf{$\sim$70 staff} by the next business day}
     \resumeItem{\textbf{Automated financial document analysis} using the Claude API with schema-enforced structured output, condensing \textbf{$\sim$100,000-token reports} into 250-word briefings in \textbf{about 30 seconds}}
     \resumeItem{\textbf{Ensured data integrity} using idempotent Delta Lake MERGE upserts keyed on SHA-256 content hashes, so retries never duplicate records, with \textbf{0 failed production runs} since launch}
     \resumeItem{\textbf{Improved AI reliability} by separating probabilistic summaries from deterministic validation, matching reports from \textbf{27 funds} to the correct fund and quarter with \textbf{100\% of stored records resolved}}
@@ -149,9 +149,9 @@
   \end{itemize}
   \vspace{4pt}
   \item[] {\small \textbf{Reference Data Manager} \textit{(in development)}: Self-service web app that lets business users maintain the lookup data behind BCI's reports and AI tools, replacing scattered Excel files, SharePoint lists and hand-edited SQL}\\[1pt]
-    {\small \textbf{Stack:} React, TypeScript, FastAPI, Python, Databricks Apps, Delta Lake, Unity Catalog}
+    {\small \textbf{Stack:} React, TypeScript, FastAPI, Python, Databricks Apps, Delta Lake, Unity Catalog, Azure DevOps}
   \begin{itemize}
-    \resumeItem{\textbf{Designed a single source of truth} using data governance and explicit schema principles, replacing \textbf{several conflicting, manually maintained reference datasets} with one reusable platform that business teams can extend to new datasets without engineering help}
+    \resumeItem{\textbf{Designed the Reference Data Manager (in development) as a single source of truth} using data governance and explicit schema principles, replacing \textbf{several conflicting, manually maintained reference datasets} with one reusable platform that business teams can extend to new datasets without engineering help}
     \resumeItem{\textbf{Architected the backend} using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching \textbf{98\% test coverage} without a live database}
     \resumeItem{\textbf{Developed atomic data-quality checks} using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and \textbf{every error is reported at once}}
     \resumeItem{\textbf{Implemented end-to-end data lineage} using an append-only audit log, dataset versioning and optimistic concurrency control, recording who changed each row, when, and its before and after values}
@@ -191,7 +191,7 @@
     {Senior Community Leader}{University of Victoria, Residence Services}
     {Aug 2026 -- Present}{Victoria, BC}
   \begin{itemize}
-    \resumeItem{Supervise a team of \textbf{12 Community Leaders} through team meetings, one-on-ones and performance reviews, while managing the neighbourhood budget and shift schedule}
+    \resumeItem{Supervise a team of \textbf{12 Community Leaders} through team meetings, one-on-ones and performance reviews, while managing shift schedules and allocating a \$2,000+ budget across programming, harm reduction and other accounts}
     \resumeItem{Conduct evening rounds and educational conversations with residents to uphold community standards and connect them with support}
   \end{itemize}
 
