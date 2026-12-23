@@ -149,13 +149,12 @@
   \end{itemize}
   \vspace{4pt}
   \item[] {\small \textbf{Reference Data Manager} \textit{(in development)}: Self-service web app that lets business users maintain the lookup data behind BCI's reports and AI tools, replacing scattered Excel files, SharePoint lists and hand-edited SQL}\\[1pt]
-    {\small \textbf{Stack:} React, TypeScript, FastAPI, Python, Databricks Apps, Delta Lake, Unity Catalog, Azure DevOps}
+    {\small \textbf{Stack:} React, TypeScript, FastAPI, Python, Databricks Apps, Delta Lake, Unity Catalog}
   \begin{itemize}
     \resumeItem{\textbf{Designed a single source of truth} using data governance and explicit schema principles, replacing \textbf{several conflicting, manually maintained reference datasets} with one reusable platform that business teams can extend to new datasets without engineering help}
     \resumeItem{\textbf{Architected the backend} using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching \textbf{98\% test coverage} without a live database}
     \resumeItem{\textbf{Developed atomic data-quality checks} using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and \textbf{every error is reported at once}}
     \resumeItem{\textbf{Implemented end-to-end data lineage} using an append-only audit log, dataset versioning and optimistic concurrency control, recording who changed each row, when, and its before and after values}
-    \resumeItem{\textbf{Streamlined deployments} using infrastructure as code and build-once, deploy-many CI/CD, going from merged code to a running dev app in \textbf{about 9 minutes} with \textbf{0 manual steps}}
   \end{itemize}
 
   \resumeSubheading
