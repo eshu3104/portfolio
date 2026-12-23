@@ -4,8 +4,9 @@ export interface Education {
   degree: string;
   date: string;
   location: string;
-  gpa?: string;
-  coursework?: string[];
+  gpa: string | null;
+  coursework: string[] | null;
+  highlights: string[] | null;
 }
 
 export interface Experience {
@@ -14,7 +15,7 @@ export interface Experience {
   subtitle: string;
   date: string;
   location: string;
-  type: "work" | "research" | "volunteer";
+  type: string;
   technical: boolean;
   tags: string[];
   highlights: string[];
@@ -27,9 +28,10 @@ export interface Project {
   type: "hackathon" | "academic" | "personal" | "open-source";
   tags: string[];
   description: string;
-  event?: string;
-  award?: string;
-  url?: string;
+  event: string | null;
+  award: string | null;
+  url: string | null;
+  highlights: string[] | null;
 }
 
 export interface Research {
@@ -38,6 +40,7 @@ export interface Research {
   subtitle: string;
   date: string;
   location: string;
+  supervisor: string | null;
   description: string;
 }
 
@@ -46,7 +49,7 @@ export interface Volunteering {
   role: string;
   organization: string;
   date: string;
-  location?: string;
+  location: string | null;
   highlights: string[];
 }
 
@@ -61,7 +64,7 @@ export interface Certification {
   name: string;
   issuer: string;
   issued: string;
-  expires?: string;
+  expires: string | null;
 }
 
 export interface OtherItem {
@@ -82,6 +85,8 @@ export interface OtherSection {
 }
 
 export interface ResumeData {
+  name: string;
+  contact: { email: string; location: string; linkedin: string; github: string; website: string | null };
   education: Education[];
   experience: Experience[];
   projects: Project[];
@@ -90,5 +95,30 @@ export interface ResumeData {
   awards: Award[];
   certifications: Certification[];
   skills: { category: string; items: string[] }[];
+  languages: { language: string; proficiency: string }[];
   otherSections: OtherSection[];
+}
+
+// Site copy (app/data/site.json). `match` finds résumé entries by name, since a sync can change their ids.
+export type Fact = [value: string, result: string, how: string];
+
+export interface Copy {
+  match: string[];
+  name: string;
+  tagline?: string;
+  lead?: string;
+  facts?: Fact[];
+  systems?: { name: string; state: string; text: string; facts: Fact[] }[];
+  ask?: string;
+  link?: string;
+}
+
+export interface SiteCopy {
+  headline: string;
+  intro: string;
+  starters: string[];
+  work: Copy[];
+  projects: Copy[];
+  moreProjects: Copy[];
+  leadership: Copy[];
 }

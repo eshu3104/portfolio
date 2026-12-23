@@ -16,6 +16,7 @@ import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
 import { EMBEDDING_MODEL, RESUME_MODEL } from "../app/lib/models";
+import type { ResumeData } from "../app/lib/types";
 
 // ── clients ───────────────────────────────────────────────────────────────────
 
@@ -102,7 +103,7 @@ const GROUPS: (keyof typeof sections)[][] = [
   ["skills", "volunteering", "awards", "certifications", "languages", "otherSections"],
 ];
 
-async function parseWithClaude(latexSource: string): Promise<object> {
+async function parseWithClaude(latexSource: string): Promise<ResumeData> {
   console.log(`   Sending to Claude in ${GROUPS.length} parts...`);
 
   const parts = await Promise.all(GROUPS.map(async (keys) => {
@@ -151,7 +152,7 @@ ${latexSource}
 
 // ── step 3: build embeddable chunks ───────────────────────────────────────────
 
-function buildChunks(data: any): Chunk[] {
+function buildChunks(data: ResumeData): Chunk[] {
   const chunks: Chunk[] = [];
   let id = 1;
 
@@ -216,7 +217,7 @@ function buildChunks(data: any): Chunk[] {
 
   // skills
   push(
-    "Skills — " + (data.skills ?? []).map((s: { category: string; items: string[] }) => `${s.category}: ${s.items.join(", ")}.`).join(" "),
+    "Skills — " + (data.skills ?? []).map((s) => `${s.category}: ${s.items.join(", ")}.`).join(" "),
     { type: "skills" }
   );
 
@@ -231,13 +232,13 @@ function buildChunks(data: any): Chunk[] {
 
   // awards
   const awardText = (data.awards ?? [])
-    .map((a: any) => `${a.name} (${a.issuer}, ${a.date})`)
+    .map((a) => `${a.name} (${a.issuer}, ${a.date})`)
     .join("; ");
   push(`Awards: ${awardText}.`, { type: "awards" });
 
   // certifications
   const certText = (data.certifications ?? [])
-    .map((c: any) => `${c.name} — ${c.issuer} (${c.issued})`)
+    .map((c) => `${c.name} — ${c.issuer} (${c.issued})`)
     .join("; ");
   push(`Certifications: ${certText}.`, { type: "certifications" });
 
