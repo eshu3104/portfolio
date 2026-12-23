@@ -540,35 +540,32 @@
     },
     {
       "id": "proj-personal-portfolio",
-      "title": "Personal Portfolio Site",
+      "title": "Personal Portfolio Site v2.0",
       "event": null,
       "award": null,
-      "date": "May 2026",
+      "date": "May -- Dec 2026",
       "url": "https://www.eshu.earth",
       "type": "personal",
       "tags": [
         "Next.js",
-        "React",
         "Tailwind",
         "Supabase",
         "Redis",
         "Three.js",
         "WebAudio",
         "OpenAI",
+        "Google Cloud TTS",
         "GitHub Actions"
       ],
       "team": null,
-      "description": "A personal portfolio site with a retrieval-augmented generation chat, TTS pipeline, and 3D VRM avatar with lip sync.",
+      "description": "A personal portfolio site with a retrieval-augmented generation chat, TTS pipeline, and 3D robot avatar driven by live audio.",
       "highlights": [
-        "Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-5 most relevant chunks from resume and project data at a 0.2 cosine similarity threshold and feeding them as context to GPT-4o mini, grounding every response in accurate personal data",
-        "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase, keeping the chat current with zero manual steps",
-        "Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every 10 words to pipeline TTS fetches before the full response completes, minimising time-to-first-audio",
-        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder entirely, cutting per-chunk decode latency to near zero",
-        "Implemented a sequential fetch queue feeding a downstream playback queue, ensuring multi-chunk TTS audio plays in order without overlap regardless of network jitter between OpenAI TTS API responses",
-        "Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio AnalyserNode at 60fps and lerping VRM mouth blend shapes frame-by-frame, syncing amplitude into a React Three Fiber frame-loop ref to avoid stale closure bugs",
-        "Optimised the VRM render loop by caching all bone references on load, removing per-frame getNormalizedBoneNode calls, and calling vrm.update(delta) last to prevent bone rotation overwrites, achieving a stable 60fps on mid-range hardware",
-        "Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (10 req / 60 s), logged all interactions to Supabase with IP, question, and response fields, and authored a GDPR-compliant privacy policy covering data collection, retention schedules, sub-processors, and user rights across 5 jurisdictions",
-        "Shipped on Next.js 14, React 19, and Tailwind v4 with a 3-tab navigation system, hash-synced deep linking, a filterable project grid across 4 categories, and modal drill-downs for 15 projects"
+        "Launched v1 with a retrieval-augmented chat assistant (OpenAI embeddings, Supabase vector search) and a lip-synced Three.js avatar that spoke its answers",
+        "Rebuilt the site as v2.0, cutting the initial page download by 58% (1,013 KB to 421 KB) and raising its Lighthouse scores from 46 to 87 for mobile performance and from 94 to 100 for accessibility",
+        "Added conversation memory in v2.0: v1 treated every question separately, while v2.0 uses the last 3 exchanges and searches with both new and recent questions to handle a change of subject",
+        "Replaced the v1 avatar with a robot modeled in Three.js code, whose visor displays live audio frequencies at 60 fps under a simulated 6x CPU slowdown and becomes a still image on devices that cannot keep up",
+        "Redesigned the content pipeline so GitHub Actions and Claude redraft only the copy that changed in resume.tex and save it for review, where v1 published directly to the live site",
+        "Introduced 18 automated tests and a shared limit of 1,000 spoken sentences a day, on top of the per-visitor limits from v1"
       ]
     },
     {
@@ -920,7 +917,7 @@
   "otherSections": [
     {
       "id": "other-additional",
-      "title": "Additional Information",
+      "title": "Awards, Certifications & Additional Information",
       "items": [
         {
           "id": "other-toi-workshop",
