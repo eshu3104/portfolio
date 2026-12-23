@@ -104,6 +104,8 @@ Rules:
 - id fields: kebab-case slugs, e.g. "exp-rbc", "proj-foodbridge"
 - technical field on experience: true if the role is technical, false otherwise
 - Use null for any field the resume doesn't mention.
+- highlights: the text under an entry in order, word for word, without the LaTeX. An unbulleted intro line, such as "Name (status): what it is", is its own highlight before its bullets
+- tags: include every tool on an entry's "Stack:" line. Don't repeat that line in highlights
 - skills: one entry per skill category, using the resume's own category names
 - otherSections: resume sections whose content doesn't belong in any of: name, contact, education, experience, research, projects, skills, volunteering, awards, certifications, languages. Don't repeat content placed elsewhere. Empty array if none.
 
@@ -128,6 +130,19 @@ ${latexSource}
   return Object.assign({}, ...parts);
 }
 
+// ── step 3: check nothing was lost ────────────────────────────────────────────
+
+function missingNumbers(latexSource: string, data: ResumeData): string[] {
+  const text = latexSource
+    .slice(latexSource.indexOf("\\begin{document}"))
+    .replace(/(?<!\\)%.*/g, "")                        // comments
+    .replace(/-?[\d.]+(pt|em|cm|in|\\textwidth)\b/g, "") // layout sizes
+    .replace(/\\(?=[$%])/g, "");
+  const numbers = (s: string) => new Set(s.match(/\d+(?:[.,]\d+)*/g));
+  const found = numbers(JSON.stringify(data));
+  return [...numbers(text)].filter((n) => !found.has(n));
+}
+
 // ── main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -137,6 +152,10 @@ async function main() {
 
   console.log("\n🤖  Parsing with Claude...");
   const parsed = await parseWithClaude(latexSource);
+
+  // "::warning::" also shows on the GitHub run's summary page
+  const missing = missingNumbers(latexSource, parsed);
+  if (missing.length) console.log(`::warning::In resume.tex but not in the result: ${missing.join(", ")}`);
 
   const outPath = "./app/data/experiences.json";
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
