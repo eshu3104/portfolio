@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Privacy Policy — eshu.earth",
   description:
     "A full and transparent account of how eshu.earth collects, processes, stores, and protects your personal data.",
+  alternates: { canonical: "/privacy" },
 }
 
 const LAST_UPDATED = "23 December 2026"

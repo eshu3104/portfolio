@@ -8,8 +8,10 @@ const host = Host_Grotesk({ subsets: ["latin"], variable: "--font-host" });
 const doto = Doto({ subsets: ["latin"], weight: "900", variable: "--font-doto", preload: false });
 
 export const metadata: Metadata = {
-  title: "Eshu Belgotra, data and AI developer",
-  description: `${site.headline} ${site.intro}`,
+  metadataBase: new URL("https://www.eshu.earth"),
+  title: site.title,
+  description: site.description,
+  openGraph: { type: "website", siteName: "Eshu Belgotra" },
 };
 
 export default function RootLayout({

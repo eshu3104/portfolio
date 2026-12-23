@@ -13,7 +13,7 @@ export default function Contact() {
       <div className="grid gap-[clamp(32px,7vw,110px)] lg:grid-cols-2">
         <div>
           <Lead>I’m open to co-op and internship roles. Send a note here, email me, or take the résumé with you.</Lead>
-          <p className="mt-4 text-dim">I’m based in Victoria, BC. Away from work I travel and play video games.</p>
+          <p className="mt-4 text-dim">My full name is {resume.name}, and I’m based in Victoria, BC. Away from work I travel and play video games.</p>
           <ul className="mt-8 grid gap-2 text-lg">
             <li><a href={RESUME_PDF} download className={link}>Download résumé</a></li>
             <li><a href={`mailto:${email}`} className={link}>{email}</a></li>

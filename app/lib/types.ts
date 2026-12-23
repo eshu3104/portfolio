@@ -114,6 +114,8 @@ export interface Copy {
 }
 
 export interface SiteCopy {
+  title: string; // for search results and shared links, like description
+  description: string;
   headline: string;
   intro: string;
   starters: string[];

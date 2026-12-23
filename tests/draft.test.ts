@@ -10,7 +10,7 @@ const job = (title: string, subtitle: string, technical: boolean, highlight: str
 const project = (title: string, description: string) => ({ id: title, title, date: "2026", description, tags: [], highlights: null }) as unknown as Project
 
 const site: SiteCopy = {
-  headline: "Hi", intro: "Intro", starters: [],
+  title: "Title", description: "Description", headline: "Hi", intro: "Intro", starters: [],
   work: [{ match: ["BCI"], name: "BCI" }, { match: ["RBC"], name: "RBC" }],
   projects: [{ match: ["Store"], name: "Store" }],
   moreProjects: [{ match: ["Bridge"], name: "Bridge" }],

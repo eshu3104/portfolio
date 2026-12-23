@@ -105,7 +105,7 @@ GitHub secrets: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL
 
 ### Site copy
 
-The short summaries and number rows live in `app/data/site.json`. Each block names the résumé entries it covers in `match`. You can edit the wording by hand: it stays until that entry changes in the résumé. The intro and suggested questions can change whenever a job does. The headline never changes.
+The short summaries and number rows live in `app/data/site.json`. Each block names the résumé entries it covers in `match`. You can edit the wording by hand: it stays until that entry changes in the résumé. The intro and suggested questions can change whenever a job does. The headline, page title and search description never change.
 
 | In the résumé | In the copy |
 |---|---|
