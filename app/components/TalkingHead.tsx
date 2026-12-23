@@ -3,7 +3,6 @@
 import { useEffect, useRef, useCallback } from "react"
 import * as THREE from "three"
 import { Canvas, useFrame } from "@react-three/fiber"
-import { VRMLoaderPlugin, VRMHumanBoneName, VRM } from "@pixiv/three-vrm"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
 import { PerspectiveCamera } from "@react-three/drei"
 
@@ -21,43 +20,82 @@ interface TalkingHeadProps {
 
 const VISEME_SHAPES = ["aa", "ih", "ou", "ee", "oh"] as const
 
-const CAMERA_Z        = 2.0
-const CAMERA_Y_OFFSET = 0.02
-const LOOK_Y_OFFSET   = 0.02
+const CAMERA_Z        = 1.65
+const CAMERA_Y_OFFSET = 0.0
+const LOOK_Y_OFFSET   = -0.02
+// While a gesture plays the camera eases back, sideways (toward a raised hand, +X) and down
+// (toward hands held low), so the hands stay in frame
+const GESTURE_CAMERA: Record<string, { pull: number; shiftX: number; dropY: number }> = {
+  Wave:     { pull: 0.2, shiftX: 0.05, dropY: 0 },
+  SixSeven: { pull: 0.35, shiftX: 0,   dropY: 0.12 },
+}
+// The "6-7" gesture plays after this many seconds with no speech (or since the last gesture)
+const SIX_SEVEN_IDLE_S = 67
 
 const EYE_LIMIT_X     = 0.25
 const EYE_LIMIT_Y     = 0.35
 const EYE_SENSITIVITY = 0.5
 
-// ─── VRM loader ───────────────────────────────────────────────────────────────
+// Resting expression
+const HAPPY = 0.6
 
-function VRMModel({ onLoad }: { onLoad: (vrm: VRM) => void }) {
+// Speech RMS sits around 0.05–0.25; this maps it onto a visible mouth range
+const MOUTH_GAIN      = 4
+
+// Optional animation clips in the GLB: "Rest" (base pose), "Wave" (once on load) and "SixSeven"
+// (after SIX_SEVEN_IDLE_S of idle). A "<Clip>Face" shape key is eased in and out over FACE_RAMP_S.
+const FACE_RAMP_S = 0.45
+
+// ─── Avatar loader ────────────────────────────────────────────────────────────
+// GLB contract: bones Spine > Neck > Head, Eye_L / Eye_R; shape keys aa ih ou ee oh blink
+// (happy, Rest / Wave / SixSeven clips and <Clip>Face keys optional).
+
+function AvatarModel({ onLoad }: { onLoad: (scene: THREE.Group, clips: THREE.AnimationClip[]) => void }) {
   const sceneRef = useRef<THREE.Group | null>(null)
 
   useEffect(() => {
-    const loader = new GLTFLoader()
-    loader.register((parser) => new VRMLoaderPlugin(parser))
-    loader.load(
-      "/avatar.vrm",
+    new GLTFLoader().load(
+      "/avatar.glb",
       (gltf) => {
-        const vrm: VRM = gltf.userData.vrm
-        vrm.scene.rotation.y = Math.PI
-        sceneRef.current?.add(vrm.scene)
-        onLoad(vrm)
+        sceneRef.current?.add(gltf.scene)
+        onLoad(gltf.scene, gltf.animations)
       },
       undefined,
-      (err) => console.error("VRM load error:", err)
+      (err) => console.error("Avatar load error:", err)
     )
   }, [onLoad])
 
   return <group ref={sceneRef} />
 }
 
+// Set a shape key on every mesh that has it, so lashes, teeth and tongue follow the face
+function setShape(meshes: THREE.Mesh[], name: string, value: number) {
+  for (const mesh of meshes) {
+    const i = mesh.morphTargetDictionary![name]
+    if (i !== undefined) mesh.morphTargetInfluences![i] = value
+  }
+}
+
+// Turn a bone from its current (clip or rest) pose about world axes
+// (the rig's own bone axes are arbitrary): local = parent⁻¹ · offset · parent · base
+function applyOffset(bone: THREE.Object3D, offset: THREE.Euler, q: THREE.Quaternion, p: THREE.Quaternion, base: THREE.Quaternion) {
+  base.copy(bone.quaternion)
+  bone.parent!.getWorldQuaternion(p)
+  q.setFromEuler(offset)
+  bone.quaternion.copy(p).invert().multiply(q).multiply(p).multiply(base)
+}
+
+// Ease a gesture's face key (and camera move) in and out over its first and last FACE_RAMP_S seconds
+function faceRamp(time: number, duration: number) {
+  return THREE.MathUtils.smoothstep(time, 0, FACE_RAMP_S) * (1 - THREE.MathUtils.smoothstep(time, duration - FACE_RAMP_S, duration))
+}
+
 // ─── Scene ────────────────────────────────────────────────────────────────────
 
 function Scene({ amplitude }: { amplitude: number }) {
   const amplitudeRef = useRef(0)
-  const vrmRef    = useRef<VRM | null>(null)
+  const loadedRef = useRef(false)
+  const morphMeshesRef = useRef<THREE.Mesh[]>([])
   const clockRef  = useRef(new THREE.Clock())
   const mouseRef  = useRef(new THREE.Vector2(0, 0))
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
@@ -66,15 +104,32 @@ function Scene({ amplitude }: { amplitude: number }) {
   // Reusable vectors — never allocated inside the frame loop
   const eyeCenterRef = useRef(new THREE.Vector3())
   const tempVecRef   = useRef(new THREE.Vector3())
+  const tempQuatRef  = useRef(new THREE.Quaternion())
+  const parentQuatRef = useRef(new THREE.Quaternion())
+  const baseQuatRef   = useRef(new THREE.Quaternion())
 
-  // Cached bone refs
-  const headRef          = useRef<THREE.Object3D | null>(null)
-  const leftEyeRef       = useRef<THREE.Object3D | null>(null)
-  const rightEyeRef      = useRef<THREE.Object3D | null>(null)
-  const neckRef          = useRef<THREE.Object3D | null>(null)
-  const spineRef         = useRef<THREE.Object3D | null>(null)
-  const leftUpperArmRef  = useRef<THREE.Object3D | null>(null)
-  const rightUpperArmRef = useRef<THREE.Object3D | null>(null)
+  // Cached bone refs, their rest rotations, and the offsets animated on top
+  const headRef     = useRef<THREE.Object3D | null>(null)
+  const leftEyeRef  = useRef<THREE.Object3D | null>(null)
+  const rightEyeRef = useRef<THREE.Object3D | null>(null)
+  const neckRef     = useRef<THREE.Object3D | null>(null)
+  const spineRef    = useRef<THREE.Object3D | null>(null)
+  const restRef     = useRef(new Map<THREE.Object3D, THREE.Quaternion>())
+  const eyeOffsetRef   = useRef(new THREE.Euler())
+  const neckOffsetRef  = useRef(new THREE.Euler())
+  const spineOffsetRef = useRef(new THREE.Euler())
+
+  // Clips: Rest underneath, the wave once on load, the 6-7 after a long idle
+  const mixerRef        = useRef<THREE.AnimationMixer | null>(null)
+  const restActionRef   = useRef<THREE.AnimationAction | null>(null)
+  const sixSevenRef     = useRef<THREE.AnimationAction | null>(null)
+  const gestureRef      = useRef<THREE.AnimationAction | null>(null)
+  const gestureFadeRef  = useRef(1)
+  const idleSinceRef    = useRef(0)
+  const cameraPullRef   = useRef(0)
+  const cameraShiftRef  = useRef(0)
+  const cameraDropRef   = useRef(0)
+  const reduceMotionRef = useRef(false)
 
   // Lip-sync
   const speakPhaseRef   = useRef(0)
@@ -87,30 +142,50 @@ function Scene({ amplitude }: { amplitude: number }) {
   const blinkValueRef        = useRef(0)
   const nextBlinkIntervalRef = useRef(3 + Math.random() * 3)
 
-  const handleVRMLoad = useCallback((vrm: VRM) => {
-    vrmRef.current         = vrm
-    headRef.current        = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Head)          ?? null
-    leftEyeRef.current     = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.LeftEye)        ?? null
-    rightEyeRef.current    = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.RightEye)       ?? null
-    neckRef.current        = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Neck)           ?? null
-    spineRef.current       = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.Spine)          ?? null
-    leftUpperArmRef.current  = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.LeftUpperArm)  ?? null
-    rightUpperArmRef.current = vrm.humanoid?.getNormalizedBoneNode(VRMHumanBoneName.RightUpperArm) ?? null
+  const handleLoad = useCallback((scene: THREE.Group, clips: THREE.AnimationClip[]) => {
+    headRef.current     = scene.getObjectByName("Head")  ?? null
+    leftEyeRef.current  = scene.getObjectByName("Eye_L") ?? null
+    rightEyeRef.current = scene.getObjectByName("Eye_R") ?? null
+    neckRef.current     = scene.getObjectByName("Neck")  ?? null
+    spineRef.current    = scene.getObjectByName("Spine") ?? null
 
-    // Arms set once — never change
-    if (leftUpperArmRef.current) {
-      leftUpperArmRef.current.rotation.z = 1.2
-      leftUpperArmRef.current.rotation.x = 0.1
+    for (const bone of [leftEyeRef.current, rightEyeRef.current, neckRef.current, spineRef.current]) {
+      if (bone) restRef.current.set(bone, bone.quaternion.clone())
     }
-    if (rightUpperArmRef.current) {
-      rightUpperArmRef.current.rotation.z = -1.2
-      rightUpperArmRef.current.rotation.x = 0.1
+
+    const restClip = clips.find((c) => c.name === "Rest")
+    if (restClip) {
+      const mixer = new THREE.AnimationMixer(scene)
+      // Gestures play once and hold their last frame (the rest pose) until stopped
+      const gesture = (name: string) => {
+        const clip = clips.find((c) => c.name === name)
+        if (!clip || reduceMotionRef.current) return null
+        const action = mixer.clipAction(clip).setLoop(THREE.LoopOnce, 1)
+        action.clampWhenFinished = true
+        return action
+      }
+      restActionRef.current = mixer.clipAction(restClip).play()
+      sixSevenRef.current = gesture("SixSeven")
+      gestureRef.current = gesture("Wave")?.play() ?? null
+      mixerRef.current = mixer
     }
+
+    const meshes: THREE.Mesh[] = []
+    scene.traverse((o) => {
+      if (o instanceof THREE.Mesh && o.morphTargetDictionary) meshes.push(o)
+    })
+    morphMeshesRef.current = meshes
+    setShape(meshes, "happy", HAPPY)
+    loadedRef.current = true
   }, [])
 
   useEffect(() => {
   amplitudeRef.current = amplitude
 }, [amplitude])
+
+  useEffect(() => {
+    reduceMotionRef.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  }, [])
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
@@ -140,8 +215,8 @@ function Scene({ amplitude }: { amplitude: number }) {
   }, [])
 
   useFrame(() => {
-    const vrm = vrmRef.current
-    if (!vrm) return
+    if (!loadedRef.current) return
+    const morphMeshes = morphMeshesRef.current
 
     const delta = clockRef.current.getDelta()
     tRef.current += delta
@@ -161,40 +236,93 @@ function Scene({ amplitude }: { amplitude: number }) {
 
     // ── Camera ────────────────────────────────────────────────────────────
     if (cameraRef.current) {
-      cameraRef.current.position.set(eyeCenter.x, eyeCenter.y + CAMERA_Y_OFFSET, CAMERA_Z)
-      cameraRef.current.lookAt(eyeCenter.x, eyeCenter.y + LOOK_Y_OFFSET, 0)
+      const camX = eyeCenter.x + cameraShiftRef.current
+      const camY = eyeCenter.y - cameraDropRef.current
+      cameraRef.current.position.set(camX, camY + CAMERA_Y_OFFSET, CAMERA_Z + cameraPullRef.current)
+      cameraRef.current.lookAt(camX, camY + LOOK_Y_OFFSET, 0)
     }
 
-    // ── Eye tracking ──────────────────────────────────────────────────────
-    const targetRotX = THREE.MathUtils.clamp( mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
-    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
+    const q    = tempQuatRef.current
+    const p    = parentQuatRef.current
+    const base = baseQuatRef.current
 
-    if (leftEyeRef.current) {
-      leftEyeRef.current.rotation.x = THREE.MathUtils.lerp(leftEyeRef.current.rotation.x, targetRotX, 0.1)
-      leftEyeRef.current.rotation.y = THREE.MathUtils.lerp(leftEyeRef.current.rotation.y, targetRotY, 0.1)
+    // Procedural bones restart from rest each frame; clips (if any) then overwrite them
+    for (const [bone, restQuat] of restRef.current) bone.quaternion.copy(restQuat)
+
+    // ── Clips: wave on load, 6-7 after SIX_SEVEN_IDLE_S without speech ────
+    const speaking = amplitudeRef.current > 0.01
+    if (speaking) idleSinceRef.current = t
+    let faceWeight = 0
+    cameraPullRef.current = cameraShiftRef.current = cameraDropRef.current = 0
+
+    const gesture = gestureRef.current
+    if (gesture) {
+      const clip = gesture.getClip()
+      // Never over speech: the 6-7 fades out over ~0.3 s once he starts talking (the wave always finishes)
+      if (gestureFadeRef.current < 1 || (speaking && clip.name !== "Wave")) {
+        gestureFadeRef.current = Math.max(0, gestureFadeRef.current - delta / 0.3)
+      }
+      if (gesture.time >= clip.duration || gestureFadeRef.current === 0) {
+        gesture.stop()
+        setShape(morphMeshes, clip.name + "Face", 0)
+        gestureRef.current = null
+        idleSinceRef.current = t
+      } else {
+        faceWeight = faceRamp(gesture.time, clip.duration) * gestureFadeRef.current
+        setShape(morphMeshes, clip.name + "Face", faceWeight)
+        gesture.setEffectiveWeight(gestureFadeRef.current)
+        const camera = GESTURE_CAMERA[clip.name]
+        if (camera) {
+          cameraPullRef.current  = faceWeight * camera.pull
+          cameraShiftRef.current = faceWeight * camera.shiftX
+          cameraDropRef.current  = faceWeight * camera.dropY
+        }
+      }
+    } else if (sixSevenRef.current && t - idleSinceRef.current >= SIX_SEVEN_IDLE_S) {
+      gestureRef.current = sixSevenRef.current.reset().play()
+      gestureFadeRef.current = 1
     }
-    if (rightEyeRef.current) {
-      rightEyeRef.current.rotation.x = THREE.MathUtils.lerp(rightEyeRef.current.rotation.x, targetRotX, 0.1)
-      rightEyeRef.current.rotation.y = THREE.MathUtils.lerp(rightEyeRef.current.rotation.y, targetRotY, 0.1)
+    restActionRef.current?.setEffectiveWeight(gestureRef.current ? 1 - gestureFadeRef.current : 1)
+    mixerRef.current?.update(delta)
+
+    setShape(morphMeshes, "happy", HAPPY * (1 - faceWeight))
+
+    // ── Breathing and idle sway (parents first, so children see this frame's pose) ──
+    if (spineRef.current) {
+      spineOffsetRef.current.x = Math.sin(t * 1.6) * 0.01
+      spineOffsetRef.current.z = Math.sin(t * 0.3) * 0.008
+      applyOffset(spineRef.current, spineOffsetRef.current, q, p, base)
     }
 
     // ── Neck follow ───────────────────────────────────────────────────────
     if (neckRef.current) {
       const headTargetY = THREE.MathUtils.clamp(mouseRef.current.x * 0.15, -0.2, 0.2)
-      const headTargetX = THREE.MathUtils.clamp(mouseRef.current.y * 0.08, -0.1, 0.1)
-      neckRef.current.rotation.y = THREE.MathUtils.lerp(neckRef.current.rotation.y, headTargetY, 0.04)
-      neckRef.current.rotation.x = THREE.MathUtils.lerp(neckRef.current.rotation.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
-      neckRef.current.rotation.z = THREE.MathUtils.lerp(neckRef.current.rotation.z, Math.sin(t * 0.4) * 0.02, 0.04)
+      const headTargetX = THREE.MathUtils.clamp(-mouseRef.current.y * 0.08, -0.1, 0.1)
+      const neckOffset = neckOffsetRef.current
+      neckOffset.y = THREE.MathUtils.lerp(neckOffset.y, headTargetY, 0.04)
+      neckOffset.x = THREE.MathUtils.lerp(neckOffset.x, headTargetX + Math.sin(t * 0.25) * 0.012, 0.04)
+      neckOffset.z = THREE.MathUtils.lerp(neckOffset.z, Math.sin(t * 0.4) * 0.02, 0.04)
+      applyOffset(neckRef.current, neckOffset, q, p, base)
     }
 
+    // ── Eye tracking ──────────────────────────────────────────────────────
+    // The avatar faces the camera (+Z): +X pitches down, +Y turns toward the viewer's right
+    const targetRotX = THREE.MathUtils.clamp(-mouseRef.current.y * EYE_SENSITIVITY, -EYE_LIMIT_X, EYE_LIMIT_X)
+    const targetRotY = THREE.MathUtils.clamp( mouseRef.current.x * EYE_SENSITIVITY, -EYE_LIMIT_Y, EYE_LIMIT_Y)
+
+    const eyeOffset = eyeOffsetRef.current
+    eyeOffset.x = THREE.MathUtils.lerp(eyeOffset.x, targetRotX, 0.1)
+    eyeOffset.y = THREE.MathUtils.lerp(eyeOffset.y, targetRotY, 0.1)
+    if (leftEyeRef.current)  applyOffset(leftEyeRef.current,  eyeOffset, q, p, base)
+    if (rightEyeRef.current) applyOffset(rightEyeRef.current, eyeOffset, q, p, base)
+
     // ── Lip-sync (amplitude-driven) ───────────────────────────────────────
-    const exprMgr = vrm.expressionManager
-    if (exprMgr) {
+    {
       const isSpeaking = amplitudeRef.current > 0.01
 
       if (isSpeaking) {
         // Drive mouth open directly from real audio amplitude
-        mouthOpenRef.current = THREE.MathUtils.lerp(mouthOpenRef.current, amplitudeRef.current * 2.5, 0.4)
+        mouthOpenRef.current = THREE.MathUtils.lerp(mouthOpenRef.current, Math.min(1, amplitudeRef.current * MOUTH_GAIN), 0.4)
 
 
         // Cycle visemes in sync with amplitude rhythm
@@ -202,16 +330,16 @@ function Scene({ amplitude }: { amplitude: number }) {
         const idx = Math.floor(speakPhaseRef.current * 0.6) % VISEME_SHAPES.length
         const nextViseme = VISEME_SHAPES[idx]
         if (nextViseme !== activeVisemeRef.current) {
-          exprMgr.setValue(activeVisemeRef.current, 0)
+          setShape(morphMeshes, activeVisemeRef.current, 0)
           activeVisemeRef.current = nextViseme
         }
-        exprMgr.setValue(activeVisemeRef.current, mouthOpenRef.current)
+        setShape(morphMeshes, activeVisemeRef.current, mouthOpenRef.current)
       } else if (mouthOpenRef.current > 0.001) {
         // Decay mouth closed when no audio
         mouthOpenRef.current *= 0.82
-        exprMgr.setValue(activeVisemeRef.current, mouthOpenRef.current)
+        setShape(morphMeshes, activeVisemeRef.current, mouthOpenRef.current)
         if (mouthOpenRef.current <= 0.001) {
-          exprMgr.setValue(activeVisemeRef.current, 0)
+          setShape(morphMeshes, activeVisemeRef.current, 0)
           mouthOpenRef.current = 0
         }
       }
@@ -235,15 +363,7 @@ function Scene({ amplitude }: { amplitude: number }) {
         blinkTimerRef.current = 0
       }
     }
-    exprMgr?.setValue("blink", blinkValueRef.current)
-
-    // ── Idle sway ─────────────────────────────────────────────────────────
-    if (spineRef.current) {
-      spineRef.current.rotation.z = Math.sin(t * 0.3) * 0.008
-    }
-
-    // ── VRM update LAST — must not overwrite our bone rotations ──────────
-    vrm.update(delta)
+    setShape(morphMeshes, "blink", blinkValueRef.current)
   })
 
   return (
@@ -259,7 +379,7 @@ function Scene({ amplitude }: { amplitude: number }) {
       <ambientLight intensity={0.6} />
       <directionalLight position={[1, 2, 2]} intensity={1.2} castShadow />
       <directionalLight position={[-1, 0, 1]} intensity={0.4} color="#c4b5fd" />
-      <VRMModel onLoad={handleVRMLoad} />
+      <AvatarModel onLoad={handleLoad} />
     </>
   )
 }

@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local-only avatar (built from private assets, not for redistribution)
+/public/avatar.glb
