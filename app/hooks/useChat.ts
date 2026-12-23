@@ -45,7 +45,7 @@ export function useChat() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history: messages.slice(-6) }),
         signal: request.signal,
       })
       if (!res.ok || !res.body) return setAnswer(await res.text())

@@ -255,7 +255,7 @@ const sections: Section[] = [
       {
         label: "OpenAI (AI responses and embeddings)",
         detail:
-          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search and (b) generate a natural language response via GPT-6 Luna. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
+          "Your chat question, together with up to three earlier questions and answers from the same conversation, is sent to OpenAI's API to (a) generate a vector embedding for semantic search and (b) generate a natural language response via GPT-6 Luna. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
       },
       {
         label: "Google Cloud (text-to-speech)",
@@ -536,7 +536,8 @@ const sections: Section[] = [
         localStorage: your theme preference (&quot;dark&quot; or &quot;light&quot;). It contains
         no personal data and is never sent to the server. Chat message history
         is held only in in-memory React state, which is cleared when you close
-        or refresh the page.
+        or refresh the page. The most recent messages are sent again with each new
+        question so the AI can follow the conversation.
       </p>
     ),
   },
