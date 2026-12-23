@@ -2,6 +2,7 @@ import { OpenAI } from "openai"
 import { NextRequest } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { Redis } from "@upstash/redis"
+import { SPEECH_MODEL, SPEECH_VOICE } from "../../lib/models"
 
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! })
 const ratelimit = new Ratelimit({
@@ -9,8 +10,6 @@ const ratelimit = new Ratelimit({
   limiter: Ratelimit.slidingWindow(60, "60 s"),
   prefix: "ratelimit:tts",
 })
-
-const VOICE = "onyx" // alloy | echo | fable | onyx | nova | shimmer
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "anonymous"
@@ -33,8 +32,8 @@ export async function POST(req: NextRequest) {
   const input = text.slice(0, 300)
 
   const ttsResponse = await openai.audio.speech.create({
-    model: "tts-1",
-    voice: VOICE,
+    model: SPEECH_MODEL,
+    voice: SPEECH_VOICE,
     input,
     response_format: "pcm",  // raw Int16 @ 24kHz mono — no container overhead
   })

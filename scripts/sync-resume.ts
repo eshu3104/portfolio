@@ -15,6 +15,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import OpenAI from "openai";
 import { createClient } from "@supabase/supabase-js";
+import { EMBEDDING_MODEL, RESUME_MODEL } from "../app/lib/models";
 
 // ── clients ───────────────────────────────────────────────────────────────────
 
@@ -111,7 +112,7 @@ async function parseWithClaude(latexSource: string): Promise<object> {
     // and stream — large max_tokens on a non-streaming request risks an HTTP
     // timeout (the SDK guards against this).
     const message = await anthropic.messages.stream({
-      model: "claude-sonnet-4-6",
+      model: RESUME_MODEL,
       max_tokens: 32000,
       output_config: { format: jsonSchemaOutputFormat(schema) },
       messages: [{
@@ -266,7 +267,7 @@ async function embedChunks(chunks: Chunk[]): Promise<Row[]> {
     const batch = chunks.slice(i, i + batchSize);
 
     const { data } = await openai.embeddings.create({
-      model: "text-embedding-3-small",
+      model: EMBEDDING_MODEL,
       input: batch.map(c => c.content),
     });
 

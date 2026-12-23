@@ -1,9 +1,11 @@
 import { createClient } from "@supabase/supabase-js"
 import { OpenAI } from "openai"
+import type { Stream } from "openai/streaming"
 import { NextRequest } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { Redis } from "@upstash/redis"
 import { after } from 'next/server'
+import { CHAT_MODEL, EMBEDDING_MODEL } from "../../lib/models"
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 const openai = new OpenAI( {apiKey: process.env.OPENAI_API_KEY!} )
@@ -44,10 +46,10 @@ export async function POST(req: NextRequest) {
         return new Response("Too many requests. Please slow down!", { status: 429, headers: TEXT })
     }
 
-    let chunks: any
+    let chunks: { content: string }[] | null
     try {
         const result = await openai.embeddings.create({
-            model: 'text-embedding-3-small',
+            model: EMBEDDING_MODEL,
             input: question,
         })
         const queryEmbedding = result.data[0].embedding
@@ -69,12 +71,12 @@ export async function POST(req: NextRequest) {
         return new Response("I don't have information about that.", { headers: TEXT })
     }
 
-    const context = chunks.map((c: any) => c.content).join('\n\n')
+    const context = chunks.map((c) => c.content).join('\n\n')
 
-    let stream: any
+    let stream: Stream<OpenAI.ChatCompletionChunk>
     try {
         stream = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model: CHAT_MODEL,
     stream: true,
     messages: [
         { 
