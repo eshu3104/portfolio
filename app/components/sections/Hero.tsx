@@ -52,20 +52,23 @@ export default function Hero({ headline, intro, starters }: Props) {
           </div>
 
           <div ref={chat} className="w-[min(340px,27vw)] stacked:w-[min(400px,46%)] max-lg:w-full!">
-            <div
-              ref={log}
-              role="group"
-              aria-label="Conversation with Eshu's digital twin"
-              tabIndex={0}
-              className="mb-3 max-h-[min(320px,40svh)] min-h-13 space-y-3 overflow-y-auto"
-            >
-              {messages.length === 0 && <p>I’m Eshu’s digital twin. Ask me how something was built.</p>}
-              {messages.map(({ role, content }, i) => (
-                <p key={i} className={role === "user" ? "text-dim" : ""}>
-                  <span className="sr-only">{role === "user" ? "You: " : "Twin: "}</span>
-                  {content || "Thinking"}
-                </p>
-              ))}
+            {/* The fade would hide the focus outline, so the outline goes on this wrapper */}
+            <div className="rounded outline-offset-4 has-focus-visible:outline-2 has-focus-visible:outline-accent">
+              <div
+                ref={log}
+                role="group"
+                aria-label="Conversation with Eshu's digital twin"
+                tabIndex={0}
+                className={`max-h-[min(320px,40svh)] min-h-16 space-y-3 overflow-y-auto pb-3 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${messages.length > 0 ? "mask-t-from-[calc(100%-4rem)] mask-b-from-[calc(100%-0.75rem)] pt-16" : ""}`}
+              >
+                {messages.length === 0 && <p>I’m Eshu’s digital twin. Ask me how something was built.</p>}
+                {messages.map(({ role, content }, i) => (
+                  <p key={i} className={role === "user" ? "text-dim" : ""}>
+                    <span className="sr-only">{role === "user" ? "You: " : "Twin: "}</span>
+                    {content || "Thinking"}
+                  </p>
+                ))}
+              </div>
             </div>
             <p role="status" className="sr-only">
               {loading ? "Thinking" : answer}
@@ -90,7 +93,7 @@ export default function Hero({ headline, intro, starters }: Props) {
                 send(input)
                 setInput("")
               }}
-              className="mt-2 flex rounded-lg bg-panel p-1.5"
+              className="mt-2 flex rounded-lg bg-panel p-1.5 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-accent"
             >
               <input
                 aria-label="Your question"
@@ -98,7 +101,7 @@ export default function Hero({ headline, intro, starters }: Props) {
                 maxLength={500}
                 value={input}
                 onChange={(event) => setInput(event.target.value)}
-                className="min-w-0 flex-1 px-2.5 py-2 placeholder:text-dim"
+                className="min-w-0 flex-1 px-2.5 py-2 outline-none placeholder:text-dim"
               />
               <button
                 disabled={!input.trim()}
