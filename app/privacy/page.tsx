@@ -48,21 +48,21 @@ const sections: Section[] = [
     title: "Plain-English Summary",
     body: (
       <>
-        <p className="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
+        <p className="text-sm leading-relaxed text-ink">
           This is a personal portfolio site. When you use the AI chat, your{" "}
-          <strong>IP address, question, and the AI's response</strong> are logged
+          <strong>IP address, question, and the AI&apos;s response</strong> are logged
           to Supabase and deleted after 30 days. Your IP is also used for
           rate-limiting via Upstash Redis, where it expires after about 2 minutes.
-          The AI's response is also converted to synthesised speech via OpenAI's
+          The AI&apos;s response is also converted to synthesised speech via OpenAI&apos;s
           TTS API and played through your browser —{" "}
           <strong>no audio is recorded from your device</strong>.
           Nothing is sold. No cookies. No ads. No trackers. One theme preference is kept in localStorage.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-gray-600 dark:text-gray-300">
-          The full legal detail is below. If something isn't clear, email{" "}
+        <p className="mt-3 text-sm leading-relaxed text-ink">
+          The full legal detail is below. If something isn&apos;t clear, email{" "}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+            className="underline underline-offset-2 "
           >
             {CONTACT_EMAIL}
           </a>
@@ -77,13 +77,13 @@ const sections: Section[] = [
     type: "prose",
     title: "Who Is Responsible for Your Data",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         The data controller for eshu.earth is Eshupriye Belgotra. This site
         is operated as a personal project and is not affiliated with any company
         or institution. For all privacy-related enquiries, contact{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+          className="underline underline-offset-2 "
         >
           {CONTACT_EMAIL}
         </a>
@@ -253,17 +253,17 @@ const sections: Section[] = [
     title: "Legal Basis for Processing (GDPR)",
     body: (
       <>
-        <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="text-sm leading-relaxed text-dim">
           For users in the European Economic Area (EEA) or United Kingdom, all
           processing is conducted under{" "}
-          <strong className="text-gray-700 dark:text-gray-300">
+          <strong className="text-ink">
             Article 6(1)(f) GDPR — Legitimate Interests
           </strong>
           . The specific legitimate interests are:
         </p>
-        <ol className="mt-4 space-y-2 list-decimal list-outside pl-5 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+        <ol className="mt-4 space-y-2 list-decimal list-outside pl-5 text-sm text-dim leading-relaxed">
           <li>
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               Abuse prevention and rate limiting:
             </strong>{" "}
             Logging IP addresses is necessary to enforce per-IP request limits
@@ -271,21 +271,21 @@ const sections: Section[] = [
             API cost.
           </li>
           <li>
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               Debugging and quality assurance:
             </strong>{" "}
             Storing chat questions and responses allows diagnosis of broken
             responses, retrieval failures, and unexpected model behaviour.
           </li>
           <li>
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               Security monitoring:
             </strong>{" "}
             Retaining logs for 30 days allows investigation of any security
             incidents or misuse patterns after the fact.
           </li>
         </ol>
-        <p className="mt-4 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="mt-4 text-sm leading-relaxed text-dim">
           A balancing test has been considered: the data collected is minimal
           (no names, no account data, no persistent identifiers beyond IP), the
           retention period is short (30 days), and the purposes are limited to
@@ -294,9 +294,9 @@ const sections: Section[] = [
           You have the right to object to this processing at any time (see
           section 9).
         </p>
-        <p className="mt-4 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="mt-4 text-sm leading-relaxed text-dim">
           For contact form submissions, processing is based on{" "}
-          <strong className="text-gray-700 dark:text-gray-300">
+          <strong className="text-ink">
             Article 6(1)(a) — Consent
           </strong>{" "}
           (you voluntarily submit the form) and Article 6(1)(f) — Legitimate
@@ -311,19 +311,19 @@ const sections: Section[] = [
     type: "prose",
     title: "International Data Transfers",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         This site is operated from Canada, which the European Commission has
         recognised as providing adequate protection under GDPR (adequacy
         decision for PIPEDA). Data stored in Supabase and processed by OpenAI
         may reside on servers in the United States. Transfers to the US rely on
-        Standard Contractual Clauses (SCCs) or the relevant processor's data
+        Standard Contractual Clauses (SCCs) or the relevant processor&apos;s data
         processing agreements where applicable. Upstash offers EU-region Redis
         instances; the region in use for this project is determined by the
         Upstash configuration. If you have concerns about the specific region
         your data is processed in, contact{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+          className="underline underline-offset-2 "
         >
           {CONTACT_EMAIL}
         </a>
@@ -401,24 +401,24 @@ const sections: Section[] = [
     title: "How to Exercise Your Rights",
     body: (
       <>
-        <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="text-sm leading-relaxed text-dim">
           Email{" "}
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+            className="underline underline-offset-2 "
           >
             {CONTACT_EMAIL}
           </a>{" "}
           with the subject line{" "}
-          <strong className="text-gray-700 dark:text-gray-300">
-            "Privacy Request — [type of request]"
+          <strong className="text-ink">
+            &quot;Privacy Request — [type of request]&quot;
           </strong>{" "}
-          (e.g. "Privacy Request — Erasure", "Privacy Request — Access").
+          (e.g. &quot;Privacy Request — Erasure&quot;, &quot;Privacy Request — Access&quot;).
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="mt-3 text-sm leading-relaxed text-dim">
           Please include:
         </p>
-        <ul className="mt-2 space-y-1 list-disc list-outside pl-5 text-sm text-gray-500 dark:text-gray-400">
+        <ul className="mt-2 space-y-1 list-disc list-outside pl-5 text-sm text-dim">
           <li>The type of request (access, erasure, objection, etc.)</li>
           <li>
             Your IP address — this is the only identifier available to locate
@@ -427,7 +427,7 @@ const sections: Section[] = [
               href="https://whatismyip.com"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+              className="underline underline-offset-2 "
             >
               whatismyip.com
             </a>
@@ -437,11 +437,11 @@ const sections: Section[] = [
             Approximate date(s) of the chat session(s) in question (if known)
           </li>
         </ul>
-        <p className="mt-3 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+        <p className="mt-3 text-sm leading-relaxed text-dim">
           All requests will be acknowledged within{" "}
-          <strong className="text-gray-700 dark:text-gray-300">72 hours</strong>{" "}
+          <strong className="text-ink">72 hours</strong>{" "}
           and fulfilled within{" "}
-          <strong className="text-gray-700 dark:text-gray-300">30 days</strong>{" "}
+          <strong className="text-ink">30 days</strong>{" "}
           (or sooner where possible). There is no charge for reasonable requests.
         </p>
       </>
@@ -453,13 +453,13 @@ const sections: Section[] = [
     type: "prose",
     title: "Data Security",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         All data in transit is encrypted via HTTPS/TLS. Supabase data at rest is
         encrypted by AWS (AES-256). Access to the Supabase database is
         restricted to server-side API routes using a service role key that is
         never exposed to the client. The Upstash Redis instance is accessed via
         HTTPS with token authentication. Environment variables (API keys,
-        database credentials) are stored in Vercel's encrypted environment
+        database credentials) are stored in Vercel&apos;s encrypted environment
         variable store and are never committed to source control. Despite these
         measures, no system is 100% secure. In the event of a data breach that
         affects your personal data, affected users will be notified by email
@@ -474,7 +474,7 @@ const sections: Section[] = [
     type: "prose",
     title: "Children's Privacy",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         This site is not directed at children under the age of 13 (or under 16
         in jurisdictions where that threshold applies, including the EU under
         GDPR). If you are under the applicable age, please do not use the AI
@@ -483,7 +483,7 @@ const sections: Section[] = [
         through this site, contact{" "}
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="text-indigo-500 underline underline-offset-2 hover:text-indigo-600"
+          className="underline underline-offset-2 "
         >
           {CONTACT_EMAIL}
         </a>{" "}
@@ -497,7 +497,7 @@ const sections: Section[] = [
     type: "prose",
     title: "Cookies and Tracking Technologies",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         This site does not use cookies of any kind. No first-party cookies, no
         third-party cookies, no session storage, no
         tracking pixels, no web beacons, no canvas or browser fingerprinting,
@@ -515,7 +515,7 @@ const sections: Section[] = [
     type: "prose",
     title: "Automated Decision-Making and Profiling",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+      <p className="text-sm leading-relaxed text-dim">
         This site does not engage in automated decision-making or profiling as
         defined under Art. 22 GDPR. The AI chat assistant generates responses
         based solely on the content of your question and a set of pre-loaded
@@ -531,9 +531,9 @@ const sections: Section[] = [
     type: "prose",
     title: "Changes to This Policy",
     body: (
-      <p className="text-sm leading-relaxed text-gray-500 dark:text-gray-400">
-        This policy may be updated to reflect changes in the site's
-        functionality, data practices, or applicable law. The "Last updated"
+      <p className="text-sm leading-relaxed text-dim">
+        This policy may be updated to reflect changes in the site&apos;s
+        functionality, data practices, or applicable law. The &quot;Last updated&quot;
         date at the top of this page will always reflect the most recent
         revision. For material changes that expand the scope of data collection
         or alter your rights, a notice will be added to the site for a
@@ -549,7 +549,7 @@ const sections: Section[] = [
 
 function SectionNumber({ n }: { n: number }) {
   return (
-    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 text-xs font-bold shrink-0">
+    <span className="w-6 shrink-0 text-dim tabular-nums">
       {n}
     </span>
   )
@@ -559,50 +559,50 @@ function SectionNumber({ n }: { n: number }) {
 
 export default function PrivacyPage() {
   return (
-    <main className="min-h-screen bg-white dark:bg-gray-950 px-6 py-20 sm:px-10">
+    <main className="min-h-screen px-6 py-20 sm:px-10">
       <div className="mx-auto max-w-2xl">
 
         {/* ── Header ── */}
         <div className="mb-14">
           <Link
             href="/"
-            className="text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 hover:text-indigo-600 transition-colors"
+            className="underline underline-offset-4"
           >
             ← eshu.earth
           </Link>
-          <h1 className="mt-4 text-4xl sm:text-5xl font-bold text-gray-900 dark:text-white leading-tight">
+          <h1 className="mt-4">
             Privacy Policy
           </h1>
-          <p className="mt-3 text-sm text-gray-400 dark:text-gray-500">
+          <p className="mt-3 text-sm text-dim">
             Last updated: {LAST_UPDATED}
           </p>
-          <p className="mt-5 text-sm leading-relaxed text-gray-500 dark:text-gray-400">
+          <p className="mt-5 text-sm leading-relaxed text-dim">
             This policy describes how personal data is collected and handled
-            when you visit <strong className="text-gray-700 dark:text-gray-300">eshu.earth</strong>.
+            when you visit <strong className="text-ink">eshu.earth</strong>.
             It is written to comply with the{" "}
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               EU General Data Protection Regulation (GDPR)
             </strong>
             , the{" "}
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               UK GDPR
             </strong>
             , the{" "}
-            <strong className="text-gray-700 dark:text-gray-300">
+            <strong className="text-ink">
               California Consumer Privacy Act (CCPA)
             </strong>
-            , India's{" "}
-            <strong className="text-gray-700 dark:text-gray-300">
+            , India&apos;s{" "}
+            <strong className="text-ink">
               Digital Personal Data Protection Act 2023 (DPDP)
             </strong>
-            , and Canada's{" "}
-            <strong className="text-gray-700 dark:text-gray-300">PIPEDA</strong>.
+            , and Canada&apos;s{" "}
+            <strong className="text-ink">PIPEDA</strong>.
           </p>
         </div>
 
         {/* ── Table of contents ── */}
-        <nav className="mb-14 rounded-xl border border-gray-100 dark:border-gray-800 bg-gray-50 dark:bg-gray-900/50 p-6">
-          <p className="text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500 mb-4">
+        <nav className="mb-14 rounded-lg bg-panel p-6">
+          <p className="font-medium mb-4">
             Contents
           </p>
           <ol className="space-y-2">
@@ -610,9 +610,9 @@ export default function PrivacyPage() {
               <li key={i}>
                 <a
                   href={`#section-${i + 1}`}
-                  className="text-sm text-gray-500 dark:text-gray-400 hover:text-indigo-500 dark:hover:text-indigo-400 transition-colors flex gap-3"
+                  className="text-sm text-dim transition-colors flex gap-3"
                 >
-                  <span className="text-gray-300 dark:text-gray-600 tabular-nums w-4 shrink-0">
+                  <span className="text-dim tabular-nums w-4 shrink-0">
                     {i + 1}.
                   </span>
                   {s.title}
@@ -629,7 +629,7 @@ export default function PrivacyPage() {
 
               {/* Heading */}
               {section.type !== "callout" && (
-                <h2 className="text-base font-semibold text-gray-900 dark:text-white mb-5 flex items-center gap-3">
+                <h2 className="text-xl tracking-normal font-medium mb-5 flex items-baseline gap-3">
                   <SectionNumber n={i + 1} />
                   {section.title}
                 </h2>
@@ -637,8 +637,8 @@ export default function PrivacyPage() {
 
               {/* ── Callout ── */}
               {section.type === "callout" && (
-                <div className="rounded-xl border border-indigo-100 dark:border-indigo-900/50 bg-indigo-50/60 dark:bg-indigo-950/30 p-6">
-                  <p className="text-xs font-semibold uppercase tracking-widest text-indigo-500 dark:text-indigo-400 mb-3">
+                <div className="rounded-lg bg-panel p-6">
+                  <p className="font-medium mb-3">
                     {section.title}
                   </p>
                   {section.body}
@@ -656,12 +656,12 @@ export default function PrivacyPage() {
                   {section.items.map((item, j) => (
                     <div
                       key={j}
-                      className="border-l-2 border-gray-100 dark:border-gray-800 pl-4"
+                     
                     >
-                      <p className="text-sm font-medium text-gray-800 dark:text-gray-200 mb-1">
+                      <p className="text-sm font-medium text-ink mb-1">
                         {item.label}
                       </p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
+                      <p className="text-sm text-dim leading-relaxed">
                         {item.detail}
                       </p>
                     </div>
@@ -674,18 +674,18 @@ export default function PrivacyPage() {
                 <div className="overflow-x-auto -mx-2 px-2">
                   <table className="w-full text-sm border-collapse min-w-160">
                     <thead>
-                      <tr className="border-b border-gray-100 dark:border-gray-800">
+                      <tr className="border-b border-line">
                         {section.cols.map((col) => (
                           <th
                             key={col}
-                            className="pb-3 pr-4 text-left text-xs font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500"
+                            className="pb-3 pr-4 text-left font-medium text-ink"
                           >
                             {col}
                           </th>
                         ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-50 dark:divide-gray-900">
+                    <tbody className="divide-y divide-line">
                       {section.rows.map((row, j) => (
                         <tr key={j} className="align-top">
                           {row.map((cell, k) => (
@@ -693,8 +693,8 @@ export default function PrivacyPage() {
                               key={k}
                               className={`py-3 pr-4 text-sm leading-relaxed align-top ${
                                 k === 0
-                                  ? "font-medium text-gray-800 dark:text-gray-200 whitespace-nowrap"
-                                  : "text-gray-500 dark:text-gray-400"
+                                  ? "font-medium text-ink whitespace-nowrap"
+                                  : "text-dim"
                               }`}
                             >
                               {cell}
@@ -712,13 +712,13 @@ export default function PrivacyPage() {
         </div>
 
         {/* ── Footer ── */}
-        <div className="mt-20 pt-8 border-t border-gray-100 dark:border-gray-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <p className="text-xs text-gray-400 dark:text-gray-500">
+        <div className="mt-20 pt-8 border-t border-line flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <p className="text-xs text-dim">
             © {new Date().getFullYear()} eshu.earth · This policy applies to this site only.
           </p>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="text-xs text-indigo-500 hover:text-indigo-600 dark:text-indigo-400 dark:hover:text-indigo-300 underline underline-offset-2 transition-colors"
+            className="text-xs underline underline-offset-2 transition-colors"
           >
             {CONTACT_EMAIL}
           </a>
