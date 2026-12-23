@@ -7,13 +7,13 @@ export interface Message {
   content: string
 }
 
-// Cuts text that is ready to be spoken: whole sentences, or about 10 words when a sentence runs long.
+// Cuts text that is ready to be spoken: whole sentences, or just under the 300 characters /api/tts reads at once.
 export function cutSpeech(text: string): { ready: string[]; rest: string } {
   const ready: string[] = []
   let rest = text
   while (true) {
     const end = rest.search(/[.!?]\s/)
-    if (end === -1 && rest.trim().split(/\s+/).length < 10) return { ready, rest }
+    if (end === -1 && rest.length < 280) return { ready, rest }
     const cut = end === -1 ? rest.lastIndexOf(" ") : end + 1
     const line = rest.slice(0, cut).trim()
     rest = rest.slice(cut).trimStart()
