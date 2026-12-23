@@ -8,15 +8,12 @@
 
 import fs from "fs";
 import path from "path";
-import Anthropic from "@anthropic-ai/sdk";
-import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
-import { resume } from "../app/lib/content";
+import { resume, site } from "../app/lib/content";
 import { RESUME_MODEL } from "../app/lib/models";
 import type { ResumeData } from "../app/lib/types";
-
-// ── clients ───────────────────────────────────────────────────────────────────
-
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+import { ask, list, nullable, nullStrs, obj, str, strs } from "./claude";
+import { compareNumbers } from "./compare-numbers";
+import { draftCopy, formatCopy } from "./draft-copy";
 
 // ── step 1: read the latex ────────────────────────────────────────────────────
 
@@ -29,22 +26,6 @@ function readLatex(texPath: string): string {
 }
 
 // ── step 2: ask claude to parse it into your existing json shape ──────────────
-
-// Structured-output schema. Every key is required (absent → null) and objects
-// set additionalProperties: false — optional keys blow up the compiled grammar.
-const str      = { type: "string" } as const;
-const strs     = { type: "array", items: str } as const;
-const nullable = { type: ["string", "null"] } as const;
-const nullStrs = { type: ["array", "null"], items: str } as const;
-
-const obj = <P extends Record<string, object>>(properties: P) => ({
-  type: "object",
-  properties,
-  required: Object.keys(properties),
-  additionalProperties: false,
-} as const);
-
-const list = <T extends object>(items: T) => ({ type: "array", items } as const);
 
 const sections = {
   name: str,
@@ -88,16 +69,7 @@ async function parseWithClaude(latexSource: string, current: ResumeData): Promis
   const parts = await Promise.all(GROUPS.map(async (keys) => {
     const schema = obj(Object.fromEntries(keys.map((k) => [k, sections[k]])) as Record<string, object>);
 
-    // The résumé JSON can exceed 8K output tokens, so give plenty of headroom
-    // and stream — large max_tokens on a non-streaming request risks an HTTP
-    // timeout (the SDK guards against this).
-    const message = await anthropic.messages.stream({
-      model: RESUME_MODEL,
-      max_tokens: 32000,
-      output_config: { format: jsonSchemaOutputFormat(schema) },
-      messages: [{
-        role: "user",
-        content: `
+    return ask<Partial<ResumeData>>(RESUME_MODEL, schema, `
 You are parsing a LaTeX resume into structured JSON.
 Extract only these sections: ${keys.join(", ")}.
 
@@ -119,36 +91,10 @@ ${JSON.stringify(Object.fromEntries(keys.map((k) => [k, current[k]])))}
 
 LATEX SOURCE:
 ${latexSource}
-        `.trim()
-      }]
-    }).finalMessage();
-
-    if (message.stop_reason === "max_tokens") {
-      throw new Error(
-        `Claude's response for ${keys.join(", ")} was truncated at max_tokens — increase max_tokens in parseWithClaude.`
-      );
-    }
-    // null when the model refused, so the output may not match the schema
-    if (!message.parsed_output) {
-      throw new Error(`Claude returned no structured output for ${keys.join(", ")} (stop_reason: ${message.stop_reason}).`);
-    }
-    return message.parsed_output;
+    `.trim());
   }));
 
   return Object.assign({}, ...parts);
-}
-
-// ── step 3: check nothing was lost ────────────────────────────────────────────
-
-function missingNumbers(latexSource: string, data: ResumeData): string[] {
-  const text = latexSource
-    .slice(latexSource.indexOf("\\begin{document}"))
-    .replace(/(?<!\\)%.*/g, "")                        // comments
-    .replace(/-?[\d.]+(pt|em|cm|in|\\textwidth)\b/g, "") // layout sizes
-    .replace(/\\(?=[$%])/g, "");
-  const numbers = (s: string) => new Set(s.match(/\d+(?:[.,]\d+)*/g));
-  const found = numbers(JSON.stringify(data));
-  return [...numbers(text)].filter((n) => !found.has(n));
 }
 
 // ── main ──────────────────────────────────────────────────────────────────────
@@ -162,13 +108,18 @@ async function main() {
   const parsed = await parseWithClaude(latexSource, resume);
 
   // "::warning::" also shows on the GitHub run's summary page
-  const missing = missingNumbers(latexSource, parsed);
-  if (missing.length) console.log(`::warning::In resume.tex but not in the result: ${missing.join(", ")}`);
+  const { lost, extra } = compareNumbers(latexSource, parsed);
+  if (lost.length) console.log(`::warning::In resume.tex but not in the result: ${lost.join(", ")}`);
+  if (extra.length) console.log(`::warning::In the result but not in resume.tex: ${extra.join(", ")}`);
+
+  console.log("\n✏️   Drafting site copy...");
+  const copy = await draftCopy(site, resume, parsed);
 
   const outPath = "./app/data/experiences.json";
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, JSON.stringify(parsed, null, 2));
-  console.log(`    Wrote ${outPath}`);
+  fs.writeFileSync("./app/data/site.json", formatCopy(copy));
+  console.log(`    Wrote ${outPath} and site.json`);
 
   console.log("\n✅  Done.\n");
 }
