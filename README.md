@@ -33,7 +33,7 @@ The rest is one page of real results from my résumé, with the full text one cl
 | Framework | Next.js 16 (App Router), React 19, TypeScript |
 | Styling | Tailwind CSS v4 |
 | 3D | three.js |
-| AI / RAG | OpenAI (embeddings + `gpt-6-luna` chat + `tts-1` speech), Supabase pgvector |
+| AI / RAG | OpenAI (embeddings + `gpt-6-luna` chat) and Google Cloud Text-to-Speech, Supabase pgvector |
 | Résumé sync | Anthropic Claude (LaTeX → JSON parsing) |
 | Infra | Supabase (Postgres + vector search), Upstash Redis (rate limiting), Resend (email) |
 | Deploy | Vercel |
@@ -49,7 +49,7 @@ The rest is one page of real results from my résumé, with the full text one cl
  │         │◀──stream──┼──│              │◀─chat── gpt-6-luna         │
  └────┬────┘           │  └──────────────┘                            │
       │ sentence        │  ┌──────────────┐                            │
-      └────────────────┼─▶│ /api/tts     │─speech▶ OpenAI tts-1       │
+      └────────────────┼─▶│ /api/tts     │─speech▶ Google Chirp 3 HD  │
                        │  └──────┬───────┘                            │
  ┌─────────┐           │         │ PCM audio                          │
  │ Robot   │◀─levels───┼─ WebAudio queue ◀──────┘                     │
@@ -72,7 +72,8 @@ Create a `.env.local` in the project root:
 
 ```bash
 # AI
-OPENAI_API_KEY=            # embeddings, chat, and text-to-speech
+OPENAI_API_KEY=            # embeddings and chat
+GOOGLE_TTS_API_KEY=        # speech; restrict it to the Cloud Text-to-Speech API
 ANTHROPIC_API_KEY=         # résumé sync only (LaTeX → JSON)
 
 # Supabase (vector search + chat logs)

@@ -1,10 +1,8 @@
-import { OpenAI } from "openai"
 import { NextRequest } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { Redis } from "@upstash/redis"
-import { SPEECH_MODEL, SPEECH_VOICE } from "../../lib/models"
+import { SPEECH_VOICE } from "../../lib/models"
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! })
 const ratelimit = new Ratelimit({
   redis: Redis.fromEnv(),
   limiter: Ratelimit.slidingWindow(60, "60 s"),
@@ -31,20 +29,23 @@ export async function POST(req: NextRequest) {
   // Client sends one sentence at a time; cap bounds cost
   const input = text.slice(0, 300)
 
-  const ttsResponse = await openai.audio.speech.create({
-    model: SPEECH_MODEL,
-    voice: SPEECH_VOICE,
-    input,
-    response_format: "pcm",  // raw Int16 @ 24kHz mono — no container overhead
+  const speech = await fetch("https://texttospeech.googleapis.com/v1/text:synthesize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "X-Goog-Api-Key": process.env.GOOGLE_TTS_API_KEY! },
+    body: JSON.stringify({
+      input: { text: input },
+      voice: { languageCode: "en-US", name: SPEECH_VOICE },
+      audioConfig: { audioEncoding: "LINEAR16", sampleRateHertz: 24000 },
+    }),
   })
+  if (!speech.ok) {
+    console.error("TTS error:", speech.status, await speech.text())
+    return new Response("Speech failed", { status: 502 })
+  }
 
-  const audioStream = ttsResponse.body as ReadableStream
-
-  return new Response(audioStream, {
-    headers: {
-      "Content-Type": "audio/pcm",
-      "Transfer-Encoding": "chunked",
-      "Cache-Control": "no-store",
-    },
+  // The player wants raw samples (Int16, 24 kHz, mono), so drop the WAV header
+  const wav = Buffer.from((await speech.json()).audioContent, "base64")
+  return new Response(wav.subarray(wav.indexOf("data") + 8), {
+    headers: { "Content-Type": "audio/pcm", "Cache-Control": "no-store" },
   })
 }

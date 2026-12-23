@@ -53,8 +53,8 @@ const sections: Section[] = [
           <strong>IP address, question, and the AI&apos;s response</strong> are logged
           to Supabase and deleted after 30 days. Your IP is also used for
           rate-limiting via Upstash Redis, where it expires after about 2 minutes.
-          The AI&apos;s response is also converted to synthesised speech via OpenAI&apos;s
-          TTS API and played through your browser —{" "}
+          The AI&apos;s response is also converted to synthesised speech via Google
+          Cloud Text-to-Speech and played through your browser —{" "}
           <strong>no audio is recorded from your device</strong>.
           Nothing is sold. No cookies. No ads. No trackers. One theme preference is kept in localStorage.
         </p>
@@ -122,9 +122,9 @@ const sections: Section[] = [
       [
         "AI response text (for TTS)",
         "Every AI chat message sent",
-        "Converted to synthesised speech via OpenAI TTS API and played in-browser. Not stored separately.",
+        "Converted to synthesised speech via Google Cloud Text-to-Speech and played in-browser. Not stored separately.",
         "Legitimate interests (Art. 6(1)(f) GDPR)",
-        "Same text as the logged AI response above; sent to OpenAI for conversion. The generated audio is not stored",
+        "Same text as the logged AI response above; sent to Google for conversion. The generated audio is not stored",
       ],
       [
         "Name, email address, free-text message",
@@ -197,9 +197,14 @@ const sections: Section[] = [
           "Each key contains your IP address in plain text. The chat and text-to-speech limits use a 60-second window and their keys expire after about 2 minutes; the contact form limit uses a 1-hour window and its keys expire after about 2 hours. Redis deletes expired keys automatically.",
       },
       {
-        label: "OpenAI API inputs and outputs (chat and TTS)",
+        label: "OpenAI API inputs and outputs (chat)",
         detail:
-          "Your messages are transmitted to OpenAI's API for chat completions, embeddings, and text-to-speech conversion. Per OpenAI's API data usage policy, API inputs and outputs may be retained by OpenAI for up to 30 days for abuse monitoring, after which they are deleted. OpenAI does not use API data to train its models by default. See openai.com/policies/api-data-usage-policies.",
+          "Your messages are transmitted to OpenAI's API for chat completions and embeddings. Per OpenAI's API data usage policy, API inputs and outputs may be retained by OpenAI for up to 30 days for abuse monitoring, after which they are deleted. OpenAI does not use API data to train its models by default. See openai.com/policies/api-data-usage-policies.",
+      },
+      {
+        label: "Google Cloud Text-to-Speech inputs and outputs",
+        detail:
+          "The text of the AI's response is sent to Google to be turned into speech. Google states that it does not log the text or audio sent through this service. See cloud.google.com/text-to-speech/docs/data-logging.",
       },
       {
         label: "Vercel infrastructure logs",
@@ -235,9 +240,14 @@ const sections: Section[] = [
           "IP addresses are written as rate-limit keys to an Upstash Redis instance; keys expire after about 2 minutes (chat and text-to-speech) or about 2 hours (contact form). Upstash is GDPR-compliant and does not use your data for any purpose other than serving the Redis API. Privacy policy: upstash.com/privacy",
       },
       {
-        label: "OpenAI (AI responses, embeddings, and text-to-speech)",
+        label: "OpenAI (AI responses and embeddings)",
         detail:
-          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search, (b) generate a natural language response via GPT-6 Luna, and (c) convert that response to synthesised speech via OpenAI's TTS API (tts-1, voice: onyx). No audio is recorded from your device. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
+          "Your chat questions are sent to OpenAI's API to (a) generate a vector embedding for semantic search and (b) generate a natural language response via GPT-6 Luna. OpenAI is a US-based processor. Data transfers from the EEA to the US are covered by OpenAI's Standard Contractual Clauses. Privacy policy: openai.com/policies/privacy-policy",
+      },
+      {
+        label: "Google Cloud (text-to-speech)",
+        detail:
+          "The text of the AI's response is sent to Google Cloud Text-to-Speech (Chirp 3 HD voice), which returns the audio played in your browser. The request comes from this site's server, so Google does not receive your IP address, and your question is not sent. No audio is recorded from your device. Google may process the text on servers in the United States. Transfers are covered by Google's Cloud Data Processing Addendum. Privacy policy: cloud.google.com/terms/cloud-privacy-notice",
       },
       {
         label: "Resend (transactional email)",
@@ -314,7 +324,7 @@ const sections: Section[] = [
       <p className="text-sm leading-relaxed text-dim">
         This site is operated from Canada, which the European Commission has
         recognised as providing adequate protection under GDPR (adequacy
-        decision for PIPEDA). Data stored in Supabase and processed by OpenAI
+        decision for PIPEDA). Data stored in Supabase and processed by OpenAI or Google
         may reside on servers in the United States. Transfers to the US rely on
         Standard Contractual Clauses (SCCs) or the relevant processor&apos;s data
         processing agreements where applicable. Upstash offers EU-region Redis
