@@ -94,8 +94,7 @@
         "Designed a single source of truth using data governance and explicit schema principles, replacing several conflicting, manually maintained reference datasets with one reusable platform",
         "Architected the backend using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching 98% test coverage without a live database",
         "Developed atomic data-quality checks using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and every error is reported at once",
-        "Implemented end-to-end data lineage using an append-only audit log, dataset versioning and optimistic concurrency control",
-        "Streamlined deployments using infrastructure as code and build-once, deploy-many CI/CD, going from merged code to a running dev app in about 9 minutes with 0 manual steps"
+        "Implemented end-to-end data lineage using an append-only audit log, dataset versioning and optimistic concurrency control, recording who changed each row, when, and its before and after values"
       ]
     },
     {
@@ -111,10 +110,10 @@
         "Pandas",
         "scikit-learn",
         "Streamlit",
-        "statsmodels",
         "Isolation Forest",
         "TF-IDF",
         "KMeans",
+        "statsmodels",
         "Holt-Winters"
       ],
       "highlights": [
@@ -133,15 +132,14 @@
       "type": "Co-op",
       "tags": [
         "Power Apps",
-        "SQL Server Management Studio",
+        "SQL Server",
         "PowerShell",
         "SSIS",
         "Azure DevOps",
         "ServiceNow",
         "SharePoint",
-        "Microsoft Access",
-        "SQL Server",
-        "Power Automate"
+        "Visual Basic",
+        "MS Access"
       ],
       "highlights": [
         "Built multi-screen Clinical Governance Membership Management System in Power Apps, replacing manual spreadsheets and centralizing committee membership management for 5,000+ members across BC's healthcare system",
@@ -163,9 +161,9 @@
       "location": "Victoria, BC",
       "type": "Part-time",
       "tags": [
-        "Technical Writing",
+        "Technical Communication",
         "Feedback",
-        "Career Development"
+        "Education"
       ],
       "highlights": [
         "Evaluated 360+ professional documents (resumes, cover letters, portfolios) for 184 students across ENGR 130, ECS IPP, and ECS IPP Grad courses, delivering actionable, individualized feedback to improve career readiness",
@@ -205,7 +203,7 @@
       ],
       "highlights": [
         "Served as primary peer-support contact for 200+ residents per term, facilitating academic and social transition through 13+ solo/team programs per semester across multiple terms",
-        "Managed all critical incidents, crisis response, and conflict resolution as first point of contact across in-night duty rotations, maintaining a 100% incident resolution rate",
+        "Managed all critical incidents, crisis response, and conflict resolution as first point of contact across in-night duty rotations, maintaining a 100% incident resolution rate while ensuring resident safety and wellbeing",
         "Provided one-on-one support with referrals to counselling, health, and academic services; collaborated with Neighbourhood Manager on community development programming"
       ]
     },
@@ -227,7 +225,7 @@
       ]
     },
     {
-      "id": "exp-alc",
+      "id": "exp-access-livelihoods",
       "technical": false,
       "title": "Presentation Developer Intern",
       "subtitle": "Access Livelihoods Consulting",
@@ -253,7 +251,7 @@
       "type": "Volunteer",
       "tags": [
         "Science Communication",
-        "Public Speaking"
+        "Public Outreach"
       ],
       "highlights": [
         "Researched and communicated ISRO project information to students and parents from across Mumbai at a public space exposition, demonstrating strong science communication skills"
@@ -279,7 +277,7 @@
   ],
   "projects": [
     {
-      "id": "proj-mozilla-pontoon",
+      "id": "proj-open-source-pontoon",
       "title": "Open Source -- Mozilla Pontoon",
       "event": null,
       "award": null,
@@ -293,7 +291,7 @@
         "pytest"
       ],
       "team": null,
-      "description": "Contributed to Mozilla's Firefox localization platform (Pontoon), a ~120K-LOC production codebase with 1.7k stars.",
+      "description": "Contributions to Mozilla's Firefox localization platform (github.com/mozilla/pontoon), a ~120K-LOC production codebase with 1.7k stars.",
       "highlights": [
         "Repaired a UI regression (issue #4239) by systematically isolating the root cause, shipping a merged, maintainer-reviewed CSS fix (PR #4289) restoring header rendering across all dashboard pages",
         "Fixed a REST API bug (issue #4182) where renamed projects and locales returned 404s by implementing slug and locale-code history fallbacks across 3 Django REST Framework endpoints, restoring 302-redirect parity with the web UI, passing 30/30 endpoint tests"
@@ -343,7 +341,7 @@
         "Radix UI"
       ],
       "team": null,
-      "description": "A food-rescue marketplace bridging surplus food from businesses to shelters, built in 24 hours with a full production roadmap planned.",
+      "description": "A food-rescue marketplace bridging surplus food from businesses to shelters, built in 24 hours.",
       "highlights": [
         "Built in 24 hours using React, TypeScript, Vite, Tailwind CSS, Radix UI; designed a full production roadmap (Flask, PostgreSQL, Google Maps API) demonstrating end-to-end product thinking",
         "Designed a food-rescue marketplace bridging surplus food from businesses to shelters, modeling potential impact of 12,400 lbs rescued/month, 89+ shelters served, and 34,000+ meals enabled",
@@ -361,12 +359,11 @@
       "tags": [
         "React",
         "TypeScript",
-        "Gemini Vision",
-        "RAG",
-        "ML"
+        "Gemini Vision OCR",
+        "RAG"
       ],
       "team": null,
-      "description": "An AI claim-denial checker built in 24 hours by a 4-person team, among 600+ participants.",
+      "description": "AI claim-denial checker built in 24 hours among 600+ participants.",
       "highlights": [
         "Co-led a 4-person team building an AI claim-denial checker in 24 hours, planning the 4-stage architecture (Gemini Vision OCR, RAG policy audit, ML risk scoring, remediation dashboard), running sprint standups and leading the pitch to a finalist finish among 600+ participants",
         "Pair-programmed the React and TypeScript frontend, presenting fix instructions with policy citations to help clinics reduce preventable claim denials"
@@ -383,13 +380,11 @@
       "tags": [
         "Python",
         "Flask",
-        "OpenAI",
-        "RAG",
-        "vector embeddings",
-        "semantic search"
+        "OpenAI embeddings",
+        "GPT-4o-mini"
       ],
       "team": null,
-      "description": "AI semantic search platform processing 608 NASA publications using OpenAI embeddings, delivering role-based research insights.",
+      "description": "AI semantic search platform processing 608 NASA publications (11,460 semantic chunks) delivering role-based research insights.",
       "highlights": [
         "Built AI semantic search platform processing 608 NASA publications (11,460 semantic chunks) using OpenAI embeddings and Python/Flask, delivering role-based research insights for scientists, educators, and funding managers",
         "Implemented GPT-4o-mini document summarization, reducing literature review time by 60%; designed context-aware query interface with follow-up question logic for 3 distinct user personas"
@@ -405,8 +400,7 @@
       "type": "hackathon",
       "tags": [
         "AI",
-        "grant discovery",
-        "system architecture"
+        "grant discovery"
       ],
       "team": null,
       "description": "AI-powered grant discovery platform enabling personalized grant matching and draft proposal generation for non-profit organizations.",
@@ -423,12 +417,11 @@
       "url": "https://youtu.be/dwB9p5dZw_Q",
       "type": "hackathon",
       "tags": [
-        "Chrome Extensions",
-        "REST APIs",
-        "JavaScript"
+        "Chrome Extension",
+        "REST APIs"
       ],
       "team": null,
-      "description": "A Chrome extension integrating 6+ authoritative health/safety databases to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings.",
+      "description": "A Chrome extension integrating 6+ authoritative health/safety databases via REST APIs to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings.",
       "highlights": [
         "Built a Chrome extension in 4 hours integrating 6+ authoritative health/safety databases via REST APIs to deliver real-time product risk alerts for Amazon, eBay, and Walmart listings"
       ]
@@ -442,12 +435,11 @@
       "url": "https://github.com/eshu3104/AWSDeepracer",
       "type": "hackathon",
       "tags": [
-        "reinforcement learning",
-        "Python",
-        "AWS DeepRacer"
+        "Reinforcement Learning",
+        "Python"
       ],
       "team": null,
-      "description": "Engineered a reward function for a reinforcement learning racing model, achieving 5th place out of 100 competitors.",
+      "description": "Engineered a reward function for an RL racing model analyzing speed, steering, and track positioning.",
       "highlights": [
         "Engineered a reward function for an RL racing model analyzing speed, steering, and track positioning through 200+ training iterations; achieved 5th place out of 100 competitors in a physical race",
         "Attained a race time of 9.729 seconds on the re:Invent 2018 track, finishing within 2 seconds of the world record"
@@ -466,11 +458,10 @@
         "CSS",
         "JavaScript",
         "Figma",
-        "HCI",
-        "usability testing"
+        "HCI"
       ],
       "team": null,
-      "description": "A full HCI research-to-prototype pipeline project including ethnographic research, persona mapping, prototyping, and usability testing.",
+      "description": "Full HCI research-to-prototype pipeline for a fairness-focused product discovery interface.",
       "highlights": [
         "Led a full HCI research-to-prototype pipeline: ethnographic research and surveys with 20+ participants, persona and journey mapping, low-fidelity sketches, HTML/CSS/JS medium-fidelity prototype, heuristic evaluation, and usability testing",
         "Identified 10+ usability issues across Nielsen's heuristics through iterative testing; refined design to achieve a mean satisfaction score of 4.17/5.0 with 100% task completion across all test participants"
@@ -488,11 +479,10 @@
         "Figma",
         "UML",
         "BPMN",
-        "systems analysis",
-        "UX design"
+        "Systems Analysis"
       ],
       "team": null,
-      "description": "A unified web-based maintenance portal design for 2,000+ residence students, led by a 6-person consulting team replacing the fragmented StarRez system.",
+      "description": "Unified web-based maintenance portal design for 2,000+ residence students, replacing the fragmented StarRez system.",
       "highlights": [
         "Led a 6-person consulting team (G20 Software Solutions) to design a unified web-based maintenance portal for 2,000+ residence students, replacing the fragmented StarRez system to improve request tracking and communication transparency",
         "Delivered full UML domain model, BPMN process models, functional/non-functional requirements, use cases, and Figma prototypes across 3 user roles (residents, staff, contractors), designed for WCAG 2.2 compliance and StarRez integration"
@@ -534,7 +524,7 @@
         "pytest"
       ],
       "team": null,
-      "description": "An ML prediction server built from raw TCP sockets with a bounded thread pool and linear regression from scratch.",
+      "description": "ML prediction server built from raw TCP sockets.",
       "highlights": [
         "Created a concurrent HTTP/WSGI server from raw TCP sockets with a bounded thread pool, serving a Flask endpoint that handled 5 simultaneous requests in 0.51s examined by 3 tests on pytest",
         "Implemented linear regression from scratch using the numpy normal equation, matching scikit-learn coefficients to within 1e-11, and packaged the service as a docker image"
@@ -560,14 +550,15 @@
         "GitHub Actions"
       ],
       "team": null,
-      "description": "A personal portfolio site with RAG-powered AI chat, TTS, VRM avatar lip sync, and automated knowledge-base sync.",
+      "description": "Personal portfolio site with RAG chat, TTS, VRM avatar lip sync, and project showcase.",
       "highlights": [
         "Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-5 most relevant chunks from resume and project data at a 0.2 cosine similarity threshold and feeding them as context to GPT-4o mini",
-        "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase, keeping the chat current with zero manual steps",
+        "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase",
         "Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every 10 words to pipeline TTS fetches before the full response completes",
-        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder entirely",
+        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder",
         "Implemented a sequential fetch queue feeding a downstream playback queue, ensuring multi-chunk TTS audio plays in order without overlap regardless of network jitter",
         "Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio AnalyserNode at 60fps and lerping VRM mouth blend shapes frame-by-frame",
+        "Optimised the VRM render loop by caching all bone references on load, removing per-frame getNormalizedBoneNode calls, achieving a stable 60fps on mid-range hardware",
         "Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (10 req / 60 s), logged all interactions to Supabase, and authored a GDPR-compliant privacy policy",
         "Shipped on Next.js 14, React 19, and Tailwind v4 with a 3-tab navigation system, hash-synced deep linking, a filterable project grid across 4 categories, and modal drill-downs for 15 projects"
       ]
@@ -582,9 +573,8 @@
       "type": "personal",
       "tags": [
         "Node.js",
-        "Discord",
         "OpenWeatherMap API",
-        "REST APIs"
+        "Discord"
       ],
       "team": null,
       "description": "A Discord bot integrating the OpenWeatherMap API to display real-time weather data on demand.",
@@ -607,7 +597,7 @@
         "Pillow"
       ],
       "team": null,
-      "description": "A Python application that auto-fetches YouTube channel stats and overlays data onto custom trading card templates.",
+      "description": "Python application that auto-fetches YouTube channel stats and overlays data onto custom card templates.",
       "highlights": [
         "Developed a Python application integrating YouTube Data API and BeautifulSoup web scraping to auto-fetch channel stats, avatars, and quotes, then programmatically overlay data onto custom card templates via Pillow"
       ]
@@ -626,7 +616,7 @@
         "CS50x"
       ],
       "team": null,
-      "description": "An educational iOS app in Swift visualizing data for India's 28 states and 8 union territories, built as a CS50x final project.",
+      "description": "Educational iOS app in Swift visualizing data for India's 28 states and 8 union territories, delivered as a CS50x final project.",
       "highlights": [
         "Built an educational iOS app in Swift visualizing data for India's 28 states and 8 union territories as a CS50x final project, delivered as a functional MVP within a one-week deadline"
       ]
@@ -644,7 +634,7 @@
         "MS Access"
       ],
       "team": null,
-      "description": "A desktop grade management application enabling educators to input, store, and link student academic records.",
+      "description": "Desktop grade management application enabling educators to input, store, and link student academic records.",
       "highlights": [
         "Developed a desktop grade management application in Visual Basic and MS Access enabling educators to input, store, and link student academic records"
       ]
@@ -659,10 +649,10 @@
       "type": "personal",
       "tags": [
         "Unreal Engine",
-        "game development"
+        "Game Development"
       ],
       "team": null,
-      "description": "A 2D platformer created in Unreal Engine within a 48-hour sprint, securing 40+ downloads on itch.io.",
+      "description": "2D platformer created in Unreal Engine within a 48-hour sprint.",
       "highlights": [
         "Created a 2D platformer in Unreal Engine within a 48-hour sprint, securing 40+ downloads on itch.io through effective use of open-source assets"
       ]
@@ -804,7 +794,7 @@
       ]
     },
     {
-      "id": "vol-judge-nps",
+      "id": "vol-nps-judge",
       "role": "Judge",
       "organization": "National Public School, Creative Writing Competition",
       "date": "Jan 2021",
@@ -814,7 +804,7 @@
       ]
     },
     {
-      "id": "vol-un-sdg-summit",
+      "id": "vol-cas-summit",
       "role": "UN SDG International Summit Participant",
       "organization": "CAS Summit, NES International School",
       "date": "Jan 2021",
@@ -840,13 +830,13 @@
     {
       "id": "award-foodbridge-peoples-choice",
       "name": "People's Choice Award",
-      "issuer": "UVicHacks 2026",
+      "issuer": "UVicHacks 2026 (FoodBridge)",
       "date": "Jan 2026"
     },
     {
-      "id": "award-tenfold-5th",
+      "id": "award-health-safety-5th",
       "name": "5th Place",
-      "issuer": "Tenfold Cursor Hackathon",
+      "issuer": "Tenfold Cursor Hackathon (Health & Safety Checker, 2025)",
       "date": "Sep 2025"
     },
     {
