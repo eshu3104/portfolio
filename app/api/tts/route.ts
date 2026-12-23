@@ -9,6 +9,13 @@ const ratelimit = new Ratelimit({
   prefix: "ratelimit:tts",
 })
 
+// Shared by all visitors, so no one can run up the Google bill
+const dailyLimit = new Ratelimit({
+  redis: Redis.fromEnv(),
+  limiter: Ratelimit.fixedWindow(1000, "1 d"),
+  prefix: "ratelimit:tts-daily",
+})
+
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "anonymous"
   const { success } = await ratelimit.limit(ip)
@@ -24,6 +31,10 @@ export async function POST(req: NextRequest) {
 
   if (!text || typeof text !== "string" || text.trim().length === 0) {
     return new Response("Missing text", { status: 400 })
+  }
+
+  if (!(await dailyLimit.limit("everyone")).success) {
+    return new Response("Voice is off until tomorrow.", { status: 429 })
   }
 
   // Client sends one sentence at a time; cap bounds cost

@@ -195,7 +195,7 @@ const sections: Section[] = [
       {
         label: "Upstash Redis rate-limit keys",
         detail:
-          "Each key contains your IP address in plain text. The chat and text-to-speech limits use a 60-second window and their keys expire after about 2 minutes; the contact form limit uses a 1-hour window and its keys expire after about 2 hours. Redis deletes expired keys automatically.",
+          "Each key contains your IP address in plain text. The chat and text-to-speech limits use a 60-second window and their keys expire after about 2 minutes; the contact form limit uses a 1-hour window and its keys expire after about 2 hours. A separate daily count of text-to-speech requests covers all visitors together and holds no personal data. Redis deletes expired keys automatically.",
       },
       {
         label: "OpenAI API inputs and outputs (chat)",
