@@ -50,7 +50,7 @@ export default function Robot({ mode, getAnalyser }: RobotState) {
   return (
     <div role="img" aria-label="Eshu's digital twin, a silver robot with a lit visor" className="absolute inset-0 mask-b-from-86% mask-b-to-99%">
       <div
-        className={`absolute inset-0 bg-[url(/robot-light.webp)] bg-[length:auto_min(100%,818px,61vw)] bg-bottom bg-no-repeat transition-opacity duration-500 dark:bg-[url(/robot-dark.webp)] stacked:scale-130 stacked:bg-contain ${live ? "opacity-0" : ""}`}
+        className={`absolute inset-0 bg-[url(/robot-light.webp)] bg-[length:auto_min(100%,51.125rem,61vw)] bg-bottom bg-no-repeat transition-opacity duration-500 dark:bg-[url(/robot-dark.webp)] stacked:scale-130 stacked:bg-contain ${live ? "opacity-0" : ""}`}
       />
       <div ref={host} className="absolute inset-0" />
     </div>

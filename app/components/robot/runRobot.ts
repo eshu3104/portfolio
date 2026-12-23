@@ -33,7 +33,8 @@ export function runRobot(host: HTMLElement, dark: boolean, state: { current: Rob
     renderer.setSize(w, h)
     camera.aspect = w / h
     // Beside the text, the robot stays inside the gap between the columns. Robot.tsx sizes the picture the same way.
-    const size = stacked.matches ? h : Math.min(h, 818, innerWidth * 0.61)
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const size = stacked.matches ? h : Math.min(h, 51.125 * rem, innerWidth * 0.61)
     camera.position.set(0, 0.075, stacked.matches ? Math.max(1.35, 1.18 / camera.aspect) : (1.75 * h) / size)
     camera.lookAt(0, stacked.matches ? 0.1 : 0.085, 0)
     camera.setViewOffset(w, h, 0, (size - h) / 2, w, h) // stands on the bottom edge

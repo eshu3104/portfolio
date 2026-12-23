@@ -5,12 +5,12 @@ import AskButton from "./AskButton"
 
 export function Facts({ rows }: { rows: Fact[] }) {
   return (
-    <dl className="mt-6 mb-4 max-w-[760px]">
+    <dl className="mt-6 mb-4 max-w-[47.5rem]">
       {rows.map(([value, result, how]) => (
-        <div key={result} className="grid items-baseline gap-x-5 gap-y-1 py-3 sm:grid-cols-[132px_1fr]">
-          <dt className="text-[28px] leading-tight font-medium tracking-tight tabular-nums">{value}</dt>
+        <div key={result} className="grid items-baseline gap-x-5 gap-y-1 py-3 sm:grid-cols-[8.25rem_1fr]">
+          <dt className="text-[1.75rem] leading-tight font-medium tracking-tight tabular-nums">{value}</dt>
           <dd className="text-dim">
-            <span className="block text-[19px] leading-snug font-medium text-ink">{result}</span>
+            <span className="block text-[1.1875rem] leading-snug font-medium text-ink">{result}</span>
             {how}
           </dd>
         </div>
@@ -50,7 +50,7 @@ export function Entry({ name, lines, children }: { name: string; lines: string[]
 }
 
 export function Lead({ children }: { children: ReactNode }) {
-  return <p className="max-w-[34em] text-[clamp(21px,2vw,28px)] leading-snug tracking-tight text-pretty">{children}</p>
+  return <p className="max-w-[34em] text-[clamp(21px,2vw,1.75rem)] leading-snug tracking-tight text-pretty">{children}</p>
 }
 
 export function RoleEntry({ copy, entries }: { copy: Copy; entries: Role[] }) {
@@ -65,7 +65,7 @@ export function RoleEntry({ copy, entries }: { copy: Copy; entries: Role[] }) {
       {copy.systems?.map((system) => (
         <div key={system.name} className="mt-8 border-line not-first-of-type:border-t not-first-of-type:pt-7">
           <h4>
-            {system.name} <span className="ml-1.5 text-[17px] font-normal whitespace-nowrap text-dim">{system.state}</span>
+            {system.name} <span className="ml-1.5 text-[1.0625rem] font-normal whitespace-nowrap text-dim">{system.state}</span>
           </h4>
           <p className="mt-1.5 max-w-[60ch]">{system.text}</p>
           <Facts rows={system.facts} />

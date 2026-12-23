@@ -38,20 +38,20 @@ export default function Hero({ headline, intro, starters }: Props) {
   return (
     <section
       id="home"
-      className="relative h-[calc(100svh-64px)] max-h-[980px] min-h-[620px] overflow-hidden stacked:h-auto stacked:max-h-none stacked:min-h-0"
+      className="relative h-[calc(100svh-4rem)] max-h-[61.25rem] min-h-[620px] overflow-hidden stacked:h-auto stacked:max-h-none stacked:min-h-0"
     >
       <div className="absolute inset-0 stacked:relative stacked:h-[min(58svh,110vw)]">
         <Robot mode={speaking ? "talk" : loading && !answer ? "think" : "idle"} getAnalyser={getAnalyser} />
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(28px,7vh,72px)] stacked:static stacked:-mt-7">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(28px,7vh,4.5rem)] stacked:static stacked:-mt-7">
         <div className="wrap flex items-end justify-between gap-12 *:pointer-events-auto max-lg:flex-col max-lg:items-stretch max-lg:gap-8">
-          <div className="w-[min(430px,34vw)] stacked:w-auto stacked:flex-1">
+          <div className="w-[min(26.875rem,34vw)] stacked:w-auto stacked:flex-1">
             <h1 className="mb-4.5 max-w-[5em] stacked:max-w-none">{headline}</h1>
             <p className="max-w-[29ch] text-dim">{intro}</p>
           </div>
 
-          <div ref={chat} className="w-[min(340px,27vw)] stacked:w-[min(400px,46%)] max-lg:w-full!">
+          <div ref={chat} className="w-[min(21.25rem,27vw)] stacked:w-[min(400px,46%)] max-lg:w-full!">
             {/* The fade would hide the focus outline, so the outline goes on this wrapper */}
             <div className="rounded outline-offset-4 has-focus-visible:outline-2 has-focus-visible:outline-accent">
               <div
@@ -59,7 +59,7 @@ export default function Hero({ headline, intro, starters }: Props) {
                 role="group"
                 aria-label="Conversation with Eshu's digital twin"
                 tabIndex={0}
-                className={`max-h-[min(320px,40svh)] min-h-16 space-y-3 overflow-y-auto pb-3 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${messages.length > 0 ? "mask-t-from-[calc(100%-4rem)] mask-b-from-[calc(100%-0.75rem)] pt-16" : ""}`}
+                className={`max-h-[min(20rem,40svh)] min-h-16 space-y-3 overflow-y-auto pb-3 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${messages.length > 0 ? "mask-t-from-[calc(100%-4rem)] mask-b-from-[calc(100%-0.75rem)] pt-16" : ""}`}
               >
                 {messages.length === 0 && <p>I’m Eshu’s digital twin. Ask me how something was built.</p>}
                 {messages.map(({ role, content }, i) => (
