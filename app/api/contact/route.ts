@@ -61,7 +61,8 @@ export async function POST(req: NextRequest) {
     }
 
     try {
-        await resend.emails.send({
+        // Resend returns errors instead of throwing them
+        const { error } = await resend.emails.send({
             from: "contact@eshu.earth",
             to: "eshupriyebelgotra@gmail.com",
             // Strip newlines from name so it can't smuggle extra headers into the subject.
@@ -69,6 +70,7 @@ export async function POST(req: NextRequest) {
             replyTo: cleanEmail,
             text: `Name: ${cleanName}\nEmail: ${cleanEmail}\n\nMessage:\n${cleanMessage}`,
         })
+        if (error) throw error
 
         return NextResponse.json({ success: true })
     } catch (err) {

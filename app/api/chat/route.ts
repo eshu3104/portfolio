@@ -1,9 +1,13 @@
 import { createClient } from "@supabase/supabase-js"
 import { OpenAI } from "openai"
+import type { Stream } from "openai/streaming"
 import { NextRequest } from "next/server"
 import { Ratelimit } from "@upstash/ratelimit"
 import { Redis } from "@upstash/redis"
 import { after } from 'next/server'
+import { resume } from "../../lib/content"
+import { recentMessages } from "../../lib/history"
+import { CHAT_MODEL, EMBEDDING_MODEL } from "../../lib/models"
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!)
 const openai = new OpenAI( {apiKey: process.env.OPENAI_API_KEY!} )
@@ -12,12 +16,18 @@ const ratelimit = new Ratelimit({
   limiter: Ratelimit.slidingWindow(10, "60 s"),
 })
 
+// The search returns only parts of the résumé, so the chat always gets every job to answer "what came next?"
+const JOBS = resume.experience.map((e) => `${e.title}, ${e.subtitle}, ${e.date}`).join('\n')
+
 const TEXT = { 'Content-Type': 'text/plain; charset=utf-8' }
 
 export async function POST(req: NextRequest) {
     let question: string
+    let history: ReturnType<typeof recentMessages>
     try {
-        question = (await req.json()).question
+        const body = await req.json()
+        question = body.question
+        history = recentMessages(body.history)
     } catch {
         return new Response("Invalid request.", { status: 400, headers: TEXT })
     }
@@ -44,37 +54,38 @@ export async function POST(req: NextRequest) {
         return new Response("Too many requests. Please slow down!", { status: 429, headers: TEXT })
     }
 
-    let chunks: any
+    let chunks: string[]
     try {
+        // "Tell me more" finds nothing by itself, so follow-ups also search with the visitor's recent questions
+        const asked = history.filter((m) => m.role === 'user').map((m) => m.content)
         const result = await openai.embeddings.create({
-            model: 'text-embedding-3-small',
-            input: question,
+            model: EMBEDDING_MODEL,
+            input: asked.length > 0 ? [question, [...asked, question].join('\n')] : [question],
         })
-        const queryEmbedding = result.data[0].embedding
-        const rpc = await supabase.rpc('match_embeddings', {
-            query_embedding: queryEmbedding,
+        const found = await Promise.all(result.data.map(({ embedding }) => supabase.rpc('match_embeddings', {
+            query_embedding: embedding,
             match_threshold: 0.2,
             match_count: 5,
-        })
-        if (rpc.error) throw rpc.error
-        chunks = rpc.data
+        }).throwOnError()))
+        chunks = [...new Set(found.flatMap(({ data }) => data.map((c: { content: string }) => c.content)))]
     } catch (err) {
         console.error('Chat error (retrieval):', err)
         logChat('[error during retrieval]')
         return new Response("Something went wrong. Please try again.", { status: 500, headers: TEXT })
     }
 
-    if (!chunks || chunks.length === 0) {
+    if (chunks.length === 0) {
         logChat("I don't have information about that.")
         return new Response("I don't have information about that.", { headers: TEXT })
     }
 
-    const context = chunks.map((c: any) => c.content).join('\n\n')
+    const context = [`Today is ${new Date().toDateString()}. All of Eshu's jobs, in no particular order:\n${JOBS}`, ...chunks].join('\n\n')
 
-    let stream: any
+    let stream: Stream<OpenAI.ChatCompletionChunk>
     try {
         stream = await openai.chat.completions.create({
-    model: 'gpt-4o-mini',
+    model: CHAT_MODEL,
+    reasoning_effort: "none", // it thinks before answering by default, which delays the first word
     stream: true,
     messages: [
         { 
@@ -95,6 +106,7 @@ export async function POST(req: NextRequest) {
 ${context}
 </CONTEXT>` 
         },
+        ...history,
         { role: 'user', content: question },
     ],
         })

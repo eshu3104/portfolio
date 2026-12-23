@@ -1,2 +1,160 @@
-@custom-variant dark (&:where(.dark, .dark *));
 @import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+/* The hero stacks here. runRobot.ts uses the same query to frame the camera. */
+@custom-variant stacked {
+  @media (max-width: 1280px), (max-aspect-ratio: 5/4) {
+    @slot;
+  }
+}
+
+:root {
+  --bg: #f3f4f5;
+  --ink: #131417;
+  --dim: #565a62;
+  --line: #d3d6da;
+  --panel: #e4e6e9;
+  --accent: #131417;
+  --on-accent: #f3f4f5;
+  --band: #17181b;
+  --band-ink: #f0f1f3;
+  --band-dim: #a9adb5;
+  --band-line: #35373d;
+  --rim: #aeb2b9;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0a0b0c;
+  --ink: #eceef1;
+  --dim: #a0a5ad;
+  --line: #282b2f;
+  --panel: #191b1e;
+  --accent: #e3e6ea;
+  --on-accent: #0d0f11;
+  --band: #c3c7cd;
+  --band-ink: #101214;
+  --band-dim: #41464d;
+  --band-line: #989da5;
+  --rim: #c3c7cd;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-dim: var(--dim);
+  --color-line: var(--line);
+  --color-panel: var(--panel);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-rim: var(--rim);
+  --font-sans: var(--font-host), sans-serif;
+  --font-led: var(--font-doto), monospace;
+}
+
+@utility wrap {
+  width: min(77.5rem, 100% - 2 * clamp(20px, 4vw, 56px));
+  margin-inline: auto;
+}
+
+@utility section {
+  padding-top: clamp(88px, 12vw, 10rem);
+}
+
+/* Label on the left, content on the right */
+@utility split {
+  display: grid;
+  gap: 18px clamp(24px, 5vw, 80px);
+  @variant lg {
+    grid-template-columns: minmax(200px, 1fr) 2.4fr;
+    /* The label stays in view while its content scrolls past */
+    > :first-child {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+}
+
+/* The page colour with a 4px square hole every 22px (CELL in LightGrid.tsx) */
+@utility light-sheet {
+  background:
+    linear-gradient(transparent 4px, var(--bg) 4px) 0 9px / 22px 22px,
+    linear-gradient(90deg, transparent 4px, var(--bg) 4px) 9px 0 / 22px 22px;
+}
+
+/* Hides the lights behind the text column, so they only show at the sides of the page */
+@utility calm {
+  background: linear-gradient(90deg, transparent, var(--bg) max(0px, 50% - 38.75rem) calc(50% + 38.75rem), transparent);
+}
+
+/* Swaps the page colours for everything inside */
+@utility band {
+  --ink: var(--band-ink);
+  --dim: var(--band-dim);
+  --line: var(--band-line);
+  --accent: var(--band-ink);
+  background: var(--band);
+  color: var(--band-ink);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    /* Everything sized in rem grows on windows wider than about 1780px */
+    font-size: clamp(100%, 0.9vw, 130%);
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  button,
+  summary {
+    cursor: pointer;
+  }
+  h1,
+  h2,
+  h3 {
+    font-weight: 500;
+    text-wrap: balance;
+  }
+  h1 {
+    font-size: clamp(42px, 5vw, 4.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  h2 {
+    font-size: clamp(34px, 4.2vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    margin-bottom: clamp(28px, 4vw, 3.5rem);
+  }
+  h3 {
+    font-size: clamp(24px, 2.2vw, 2rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  h4 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}

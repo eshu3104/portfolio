@@ -81,9 +81,11 @@
         "Azure DevOps",
         "React",
         "TypeScript",
-        "FastAPI"
+        "FastAPI",
+        "Databricks Apps"
       ],
       "highlights": [
+        "Fund News AI Agent (live in production): Reads quarterly reports from external fund managers, summarizes them with AI and posts a daily Teams digest to the ~70-person department managing BCI's C$36.5B infrastructure portfolio",
         "Built an incremental ingestion pipeline for the Fund News AI Agent using Microsoft Graph delta queries and change data capture, processing only new or changed files and delivering reports to ~70 staff by the next business day",
         "Automated financial document analysis using the Claude API with schema-enforced structured output, condensing ~100,000-token reports into 250-word briefings in about 30 seconds",
         "Ensured data integrity using idempotent Delta Lake MERGE upserts keyed on SHA-256 content hashes, so retries never duplicate records, with 0 failed production runs since launch",
@@ -91,6 +93,7 @@
         "Reduced AI costs to $0.21 per report, 96% under the monthly budget, using prompt caching, deduplication and per-record tracking of tokens, cost, model and prompt version",
         "Engineered a modular, testable codebase using dependency injection, pure functions and single-responsibility modules, enabling 915 passing tests and 7 releases in 3 months",
         "Protected confidential investment data using least-privilege access, data minimization and cascading deletes, keeping report files off disk and removing summaries when their source is deleted",
+        "Reference Data Manager (in development): Self-service web app that lets business users maintain the lookup data behind BCI's reports and AI tools, replacing scattered Excel files, SharePoint lists and hand-edited SQL",
         "Designed the Reference Data Manager (in development) as a single source of truth using data governance and explicit schema principles, replacing several conflicting, manually maintained reference datasets with one reusable platform that business teams can extend to new datasets without engineering help",
         "Architected the backend using hexagonal architecture (ports and adapters), isolating business rules from Databricks and reaching 98% test coverage without a live database",
         "Developed atomic data-quality checks using strict typing, unique keys and all-or-nothing validation, so a save with any invalid row is rejected in full and every error is reported at once",
@@ -117,9 +120,9 @@
         "statsmodels"
       ],
       "highlights": [
-        "Built the ML layer of a Streamlit analytics dashboard for a social media platform, turning 1,048 days of GA4 traffic (36,998 new users) into a re-runnable model pipeline across 16 report sections, with 2 senior AI researchers",
-        "Trained an Isolation Forest (300 trees, 0.03 contamination) on an 8-feature daily frame of engagement and traffic signals, shipping an automated flag that surfaces surge days in the dashboard",
-        "Clustered 2,081 page titles via TF-IDF + KMeans (silhouette-selected k) and modeled retention with 3-parameter scipy decay fits plus Holt-Winters forecasts across 4 channels, wired into the dashboard as reusable modules"
+        "Built the ML layer of a Streamlit analytics dashboard for a social media platform, turning 1,048 days of GA4 traffic (36,998 new users) into a re-runnable model pipeline across 16 report sections, with 2 senior AI researchers (Pandas, scikit-learn, Streamlit)",
+        "Trained an Isolation Forest (300 trees, 0.03 contamination) on an 8-feature daily frame of engagement and traffic signals, shipping an automated flag that surfaces surge days in the dashboard (scikit-learn)",
+        "Clustered 2,081 page titles via TF-IDF + KMeans (silhouette-selected k) and modeled retention with 3-parameter scipy decay fits plus Holt-Winters forecasts across 4 channels, wired into the dashboard as reusable modules (scikit-learn, statsmodels)"
       ]
     },
     {
@@ -293,7 +296,7 @@
       "team": null,
       "description": "Contributions to Mozilla's Firefox localization platform (~120K-LOC, 1.7k stars).",
       "highlights": [
-        "Repaired a UI regression (issue #4239) by systematically isolating the root cause, shipping a merged, maintainer-reviewed CSS fix (PR #4289) restoring header rendering across all dashboard pages",
+        "Repaired a UI regression (issue #4239) in a ~120K-LOC production codebase (1.7k stars) by systematically isolating the root cause, shipping a merged, maintainer-reviewed CSS fix (PR #4289) restoring header rendering across all dashboard pages",
         "Fixed a REST API bug (issue #4182) where renamed projects and locales returned 404s by implementing slug and locale-code history fallbacks across 3 Django REST Framework endpoints, restoring 302-redirect parity with the web UI, passing 30/30 endpoint tests"
       ]
     },
@@ -557,12 +560,14 @@
       "team": null,
       "description": "A personal portfolio site with a retrieval-augmented generation chat, TTS pipeline, and 3D VRM avatar with lip sync.",
       "highlights": [
-        "Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-5 most relevant chunks from resume and project data at a 0.2 cosine similarity threshold and feeding them as context to GPT-4o mini",
-        "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase",
-        "Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every 10 words to pipeline TTS fetches before the full response completes",
-        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder, cutting per-chunk decode latency to near zero",
-        "Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio AnalyserNode at 60fps and lerping VRM mouth blend shapes frame-by-frame",
-        "Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (10 req / 60 s), logged all interactions to Supabase, and authored a GDPR-compliant privacy policy",
+        "Built a retrieval-augmented generation pipeline using OpenAI embeddings and Supabase RPC vector search, retrieving the top-5 most relevant chunks from resume and project data at a 0.2 cosine similarity threshold and feeding them as context to GPT-4o mini, grounding every response in accurate personal data",
+        "Automated knowledge-base sync via a GitHub Actions workflow triggered on resume.tex commits — uses Claude to parse LaTeX into structured JSON, re-embeds with OpenAI text-embedding-3-small, and upserts to Supabase, keeping the chat current with zero manual steps",
+        "Streamed chat completions token-by-token via the ReadableStream API, chunking output at sentence boundaries or every 10 words to pipeline TTS fetches before the full response completes, minimising time-to-first-audio",
+        "Built a low-latency TTS pipeline using OpenAI tts-1, switching from MP3 to raw PCM output (Int16, 24kHz mono) and manually constructing AudioBuffer objects to bypass the browser MP3 decoder entirely, cutting per-chunk decode latency to near zero",
+        "Implemented a sequential fetch queue feeding a downstream playback queue, ensuring multi-chunk TTS audio plays in order without overlap regardless of network jitter between OpenAI TTS API responses",
+        "Drove real-time lip sync on a Three.js VRM avatar by reading RMS amplitude from a WebAudio AnalyserNode at 60fps and lerping VRM mouth blend shapes frame-by-frame, syncing amplitude into a React Three Fiber frame-loop ref to avoid stale closure bugs",
+        "Optimised the VRM render loop by caching all bone references on load, removing per-frame getNormalizedBoneNode calls, and calling vrm.update(delta) last to prevent bone rotation overwrites, achieving a stable 60fps on mid-range hardware",
+        "Enforced per-IP rate limiting across chat and TTS endpoints via Upstash Redis sliding windows (10 req / 60 s), logged all interactions to Supabase with IP, question, and response fields, and authored a GDPR-compliant privacy policy covering data collection, retention schedules, sub-processors, and user rights across 5 jurisdictions",
         "Shipped on Next.js 14, React 19, and Tailwind v4 with a 3-tab navigation system, hash-synced deep linking, a filterable project grid across 4 categories, and modal drill-downs for 15 projects"
       ]
     },
@@ -839,7 +844,7 @@
       "id": "award-health-safety-5th",
       "name": "Health & Safety Checker 5th Place",
       "issuer": "Tenfold Cursor Hackathon",
-      "date": "Sep 2025"
+      "date": "2025"
     },
     {
       "id": "award-coop-scholarship",
